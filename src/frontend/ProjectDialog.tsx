@@ -44,12 +44,15 @@ export function ProjectDialog({
   open,
   project,
   hosts,
+  defaultHostId,
   onClose,
   onSave,
 }: {
   open: boolean;
   project: Project | null;
   hosts: HostInfo[];
+  /** The host a new project starts on, e.g. the one the panel shows. */
+  defaultHostId?: number;
   onClose: () => void;
   onSave: (input: ProjectInput) => Promise<void>;
 }) {
@@ -65,12 +68,19 @@ export function ProjectDialog({
     if (!open) return;
     setName(project?.name ?? "");
     setHostId(
-      project ? String(project.hostId) : hosts[0] ? String(hosts[0].id) : "",
+      project
+        ? String(project.hostId)
+        : defaultHostId !== undefined &&
+            hosts.some((host) => host.id === defaultHostId)
+          ? String(defaultHostId)
+          : hosts[0]
+            ? String(hosts[0].id)
+            : "",
     );
     setPath(project?.path ?? "");
     setTags(project?.tags.join(", ") ?? "");
     setCommand(project?.command ?? "");
-  }, [open, project, hosts]);
+  }, [open, project, hosts, defaultHostId]);
 
   async function save() {
     if (!name.trim()) return void toast.error(t("dialog.nameRequired"));

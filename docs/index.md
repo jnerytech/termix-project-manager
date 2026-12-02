@@ -8,7 +8,9 @@ Project Manager keeps a list of your projects, each a host, a folder and an opti
 
 ## Use it
 
-Press New project. Pick a host, enter the folder and, if you like, tags and a command such as `claude` or `npm run dev`, then press Save.
+The panel opens on your SSH hosts, each with how many projects it has, and All projects at the top. The search there finds a host by its name or address, or by the name, folder or tags of a project on it. Click a host to see its projects, or All projects to see every one; the back button returns to the hosts.
+
+Press New project. Inside a host, the new project starts on that host. Pick a host, enter the folder and, if you like, tags and a command such as `claude` or `npm run dev`, then press Save.
 
 - **Folder:** an absolute path like `/home/dev/repos/app`, or one under your home folder like `~/repos/app`.
 - **Tags:** separated by commas. Use them to filter and group the list.

@@ -21,6 +21,7 @@ import {
   useTranslation,
 } from "@termix-ssh/plugin-sdk/frontend";
 import {
+  BackButton,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +47,7 @@ import {
   groupByHost,
   groupByTag,
   hostLabel,
+  hostSummaries,
   NO_TAGS,
   readGroupBy,
   readSort,
@@ -56,17 +58,21 @@ import {
   type SortBy,
 } from "./filtering";
 
-const GROUP_ICONS: Record<GroupBy, LucideIcon> = {
-  none: List,
-  tag: Tags,
-  host: Server,
-};
 import {
   errorMessage,
   type HostInfo,
   type Project,
   type ProjectInput,
 } from "./types";
+
+const GROUP_ICONS: Record<GroupBy, LucideIcon> = {
+  none: List,
+  tag: Tags,
+  host: Server,
+};
+
+/** The panel's first level lists hosts; then all projects or one host's. */
+type Scope = "hosts" | "all" | number;
 
 function TagChip({
   label,
@@ -181,12 +187,24 @@ export function ProjectsPanel({
   const [showDisabled, setShowDisabled] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [creating, setCreating] = useState(false);
+  const [scope, setScope] = useState<Scope>("hosts");
   const loadedOnce = useRef(false);
+
+  // Each level starts with its own empty search and no tag picked.
+  const goTo = (next: Scope) => {
+    setScope(next);
+    setQuery("");
+    setTagFilter([]);
+  };
 
   // Sort and grouping are kept in the user's settings, so they follow them.
   const settings = useSettings("user");
   const sortBy = readSort(settings.values.sortBy);
-  const groupBy = readGroupBy(settings.values);
+  const storedGroupBy = readGroupBy(settings.values);
+  // Inside one host, grouping by host would be a single heading.
+  const oneHost = typeof scope === "number";
+  const groupBy: GroupBy =
+    oneHost && storedGroupBy === "host" ? "none" : storedGroupBy;
   const savePreference = (key: string, value: unknown) =>
     void settings
       .save({ ...settings.values, [key]: value })
@@ -226,14 +244,17 @@ export function ProjectsPanel({
     void load().finally(() => first && setLoading(false));
   }, [active, load]);
 
-  const tags = useMemo(() => allTags(projects), [projects]);
-  const disabledCount = projects.filter((project) => !project.enabled).length;
+  const scoped = useMemo(
+    () =>
+      typeof scope === "number"
+        ? projects.filter((project) => project.hostId === scope)
+        : projects,
+    [projects, scope],
+  );
+  const tags = useMemo(() => allTags(scoped), [scoped]);
+  const disabledCount = scoped.filter((project) => !project.enabled).length;
   const visible = sortProjects(
-    filterProjects(
-      projects,
-      { query, tags: tagFilter, showDisabled },
-      hostsById,
-    ),
+    filterProjects(scoped, { query, tags: tagFilter, showDisabled }, hostsById),
     sortBy,
     hostsById,
   );
@@ -309,8 +330,93 @@ export function ProjectsPanel({
         ? groupByHost(visible, hostsById)
         : null;
 
+  const dialog = (
+    <ProjectDialog
+      open={creating || editing !== null}
+      project={editing}
+      hosts={hosts}
+      defaultHostId={typeof scope === "number" ? scope : undefined}
+      onClose={() => {
+        setCreating(false);
+        setEditing(null);
+      }}
+      onSave={save}
+    />
+  );
+
+  if (scope === "hosts") {
+    const summaries = hostSummaries(projects, hosts, query);
+    const enabledCount = projects.filter((project) => project.enabled).length;
+    const searching = query.trim() !== "";
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <PanelToolbar
+          search={query}
+          onSearchChange={setQuery}
+          searchPlaceholder={t("panel.searchHosts")}
+          onAdd={() => setCreating(true)}
+          addLabel={t("panel.add")}
+        />
+        <PanelList
+          empty={
+            loading ? (
+              <LoadingState />
+            ) : (
+              <EmptyState
+                icon={Server}
+                title={t(searching ? "panel.noHostMatches" : "panel.noHosts")}
+              />
+            )
+          }
+        >
+          {!loading && !searching && projects.length > 0 && (
+            <ListRow
+              stripe={0}
+              tone="muted"
+              icon={<FolderGit2 />}
+              title={t("panel.allProjects")}
+              onClick={() => goTo("all")}
+              badges={<ListBadge>{enabledCount}</ListBadge>}
+            />
+          )}
+          {!loading &&
+            summaries.map(({ host, count }, index) => (
+              <ListRow
+                key={host.id}
+                stripe={index + 1}
+                tone="muted"
+                dimmed={count === 0}
+                icon={<Server />}
+                title={hostLabel(host)}
+                meta={
+                  host.ip ? (
+                    <span className="font-mono">
+                      {host.username ? `${host.username}@` : ""}
+                      {host.ip}
+                    </span>
+                  ) : undefined
+                }
+                onClick={() => goTo(host.id)}
+                badges={<ListBadge>{count}</ListBadge>}
+              />
+            ))}
+        </PanelList>
+        {dialog}
+      </div>
+    );
+  }
+
+  const scopeTitle =
+    typeof scope === "number"
+      ? hostLabel(hostsById.get(scope)) || t("panel.hostMissing")
+      : t("panel.allProjects");
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-w-0 items-center gap-2 px-3 pt-2">
+        <BackButton onClick={() => goTo("hosts")} label={t("panel.back")} />
+        <span className="truncate text-sm font-medium">{scopeTitle}</span>
+      </div>
       <PanelToolbar
         search={query}
         onSearchChange={setQuery}
@@ -362,19 +468,23 @@ export function ProjectsPanel({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-40 text-xs">
-            {GROUPINGS.map((value) => {
-              const Icon = GROUP_ICONS[value];
-              return (
-                <DropdownMenuItem
-                  key={value}
-                  onClick={() => savePreference("groupBy", value)}
-                >
-                  <Icon className="mr-2 size-3.5" />
-                  {t(`settings.groupBy.options.${value}`)}
-                  {value === groupBy && <Check className="ml-auto size-3.5" />}
-                </DropdownMenuItem>
-              );
-            })}
+            {GROUPINGS.filter((value) => !oneHost || value !== "host").map(
+              (value) => {
+                const Icon = GROUP_ICONS[value];
+                return (
+                  <DropdownMenuItem
+                    key={value}
+                    onClick={() => savePreference("groupBy", value)}
+                  >
+                    <Icon className="mr-2 size-3.5" />
+                    {t(`settings.groupBy.options.${value}`)}
+                    {value === groupBy && (
+                      <Check className="ml-auto size-3.5" />
+                    )}
+                  </DropdownMenuItem>
+                );
+              },
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         {disabledCount > 0 && (
@@ -436,16 +546,7 @@ export function ProjectsPanel({
             : visible.map(row))}
       </PanelList>
 
-      <ProjectDialog
-        open={creating || editing !== null}
-        project={editing}
-        hosts={hosts}
-        onClose={() => {
-          setCreating(false);
-          setEditing(null);
-        }}
-        onSave={save}
-      />
+      {dialog}
     </div>
   );
 }

@@ -31,7 +31,12 @@
     "deleteFailed": "Could not delete the project.",
     "sortBy": "Sort by",
     "preferenceFailed": "Could not save the preference.",
-    "groupBy": "Group projects"
+    "groupBy": "Group projects",
+    "allProjects": "All projects",
+    "searchHosts": "Search hosts or projects",
+    "back": "Back to hosts",
+    "noHosts": "No SSH hosts yet.",
+    "noHostMatches": "No host matches that."
   },
   "permissions": {
     "use": {

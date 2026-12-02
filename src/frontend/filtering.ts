@@ -189,3 +189,42 @@ export function sortProjects(
       });
   }
 }
+
+/** A host in the panel's first level and how many projects it has. */
+export interface HostSummary {
+  host: HostInfo;
+  /** Enabled projects on the host. */
+  count: number;
+}
+
+/**
+ * Every host, sorted by label, with its count of enabled projects. A query
+ * keeps hosts whose label, address or user matches, or that have an enabled
+ * project whose name, folder or tags match, so typing a project's name finds
+ * the host it lives on.
+ */
+export function hostSummaries(
+  projects: Project[],
+  hosts: HostInfo[],
+  query = "",
+): HostSummary[] {
+  const needle = query.trim().toLowerCase();
+  const matches = (text: string) => text.toLowerCase().includes(needle);
+  return hosts
+    .map((host) => {
+      const own = projects.filter(
+        (project) => project.hostId === host.id && project.enabled,
+      );
+      return { host, own };
+    })
+    .filter(
+      ({ host, own }) =>
+        !needle ||
+        [hostLabel(host), host.ip ?? "", host.username ?? ""].some(matches) ||
+        own.some((project) =>
+          [project.name, project.path, ...project.tags].some(matches),
+        ),
+    )
+    .map(({ host, own }) => ({ host, count: own.length }))
+    .sort((a, b) => byText(hostLabel(a.host), hostLabel(b.host)));
+}

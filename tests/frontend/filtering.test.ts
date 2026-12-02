@@ -5,6 +5,7 @@ import {
   groupByHost,
   groupByTag,
   hostLabel,
+  hostSummaries,
   NO_TAGS,
   parseTagInput,
   readGroupBy,
@@ -227,5 +228,37 @@ describe("readGroupBy", () => {
   it("falls back to no grouping", () => {
     expect(readGroupBy({})).toBe("none");
     expect(readGroupBy({ groupBy: "folder" })).toBe("none");
+  });
+});
+
+describe("hostSummaries", () => {
+  const hostList = [...hosts.values()];
+
+  it("lists every host by label with its enabled project count", () => {
+    const list = [
+      project(1, { hostId: 1 }),
+      project(2, { hostId: 1, enabled: false }),
+    ];
+    expect(
+      hostSummaries(list, hostList).map((s) => [s.host.id, s.count]),
+    ).toEqual([
+      [2, 0],
+      [1, 1],
+    ]);
+  });
+
+  it("matches the host or a project on it", () => {
+    const list = [project(1, { hostId: 2, name: "billing", tags: ["pay"] })];
+    const ids = (query: string) =>
+      hostSummaries(list, hostList, query).map((s) => s.host.id);
+    expect(ids("WSL")).toEqual([1]);
+    expect(ids("bill")).toEqual([2]);
+    expect(ids("pay")).toEqual([2]);
+    expect(ids("nothing")).toEqual([]);
+  });
+
+  it("does not match through disabled projects", () => {
+    const list = [project(1, { hostId: 2, name: "billing", enabled: false })];
+    expect(hostSummaries(list, hostList, "bill")).toEqual([]);
   });
 });

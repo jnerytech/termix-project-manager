@@ -109,8 +109,53 @@ describe("command palette", () => {
 });
 
 describe("projects panel", () => {
-  it("shows the empty state", async () => {
+  /** Opens a host, or All projects, from the panel's first level. */
+  const enter = async (label: string) =>
+    fireEvent.click(await screen.findByText(label));
+
+  it("lists the hosts first, with their project counts", async () => {
+    await renderPanel([
+      project(1, { hostId: 1 }),
+      project(2, { hostId: 1 }),
+      project(3, { hostId: 2, enabled: false }),
+    ]);
+    expect(await screen.findByText("wsl")).toBeTruthy();
+    expect(screen.getByText("prod")).toBeTruthy();
+    expect(screen.getByText(locales.panel.allProjects)).toBeTruthy();
+    expect(screen.getByText("dev@127.0.0.1")).toBeTruthy();
+    // Disabled projects do not count: 2 on wsl and in all, 0 on prod.
+    expect(screen.getAllByText("2").length).toBe(2);
+    expect(screen.getByText("0")).toBeTruthy();
+    expect(screen.queryByText("project-1")).toBeNull();
+  });
+
+  it("finds a host by the name of a project on it", async () => {
+    await renderPanel([project(1, { hostId: 2, name: "billing" })]);
+    await screen.findByText("wsl");
+    fireEvent.change(screen.getByPlaceholderText(locales.panel.searchHosts), {
+      target: { value: "bill" },
+    });
+    expect(screen.queryByText("wsl")).toBeNull();
+    expect(screen.getByText("prod")).toBeTruthy();
+  });
+
+  it("opens a host's projects and goes back", async () => {
+    await renderPanel([
+      project(1, { hostId: 1, name: "api" }),
+      project(2, { hostId: 2, name: "site" }),
+    ]);
+    await enter("wsl");
+    expect(await screen.findByText("api")).toBeTruthy();
+    expect(screen.queryByText("site")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: locales.panel.back }));
+    expect(await screen.findByText("prod")).toBeTruthy();
+    expect(screen.queryByText("api")).toBeNull();
+  });
+
+  it("shows the empty state inside a host", async () => {
     await renderPanel([]);
+    await enter("wsl");
     expect(await screen.findByText(locales.panel.empty)).toBeTruthy();
   });
 
@@ -118,6 +163,7 @@ describe("projects panel", () => {
     await renderPanel([
       project(1, { name: "api", tags: ["work"], command: "claude" }),
     ]);
+    await enter(locales.panel.allProjects);
     expect(await screen.findByText("api")).toBeTruthy();
     expect(screen.getByText("wsl:/home/dev/repos/p1")).toBeTruthy();
     expect(screen.getByText("claude")).toBeTruthy();
@@ -131,6 +177,7 @@ describe("projects panel", () => {
       project(2, { name: "blog", tags: ["personal"] }),
       project(3, { name: "notes" }),
     ]);
+    await enter(locales.panel.allProjects);
     await screen.findByText("api");
 
     fireEvent.change(screen.getByPlaceholderText(locales.panel.search), {
@@ -153,6 +200,7 @@ describe("projects panel", () => {
       project(1, { name: "live" }),
       project(2, { name: "old", enabled: false }),
     ]);
+    await enter("wsl");
     await screen.findByText("live");
     expect(screen.queryByText("old")).toBeNull();
     const show = locales.panel.showDisabled.replace("{{count}}", "1");
@@ -160,8 +208,9 @@ describe("projects panel", () => {
     expect(screen.getByText("old")).toBeTruthy();
   });
 
-  it("saves a new project from the dialog", async () => {
+  it("starts a new project on the host being shown", async () => {
     const api = await renderPanel([]);
+    await enter("prod");
     await screen.findByText(locales.panel.empty);
     fireEvent.click(screen.getByRole("button", { name: locales.panel.add }));
 
@@ -181,7 +230,7 @@ describe("projects panel", () => {
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/projects", {
-        hostId: 1,
+        hostId: 2,
         name: "termix plugin",
         path: "/home/dev/repos/ws-termix-plugin",
         tags: ["work", "termix"],

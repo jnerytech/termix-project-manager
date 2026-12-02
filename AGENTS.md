@@ -71,7 +71,9 @@ aren't obvious from the code, and anything that has bitten you before.
 - Backend: one table (`p_project_manager_projects`, tags as JSON text parsed in `repository.ts`),
   `validation.ts` for input rules, routes in `routes.ts`. Every query is scoped to `ctx.currentActor()`.
   Create and host changes need `ctx.hosts.checkAccess(hostId, "connect")` (`hosts:read`).
-- Frontend: rail item + `projects` panel, a palette group, all in `src/frontend/`. Pure logic lives in
+- Frontend: rail item + `projects` panel, a palette group, all in `src/frontend/`. The panel has two
+  levels (`scope` in `ProjectsPanel.tsx`): the host list (`hostSummaries`), then all projects or one
+  host's, with a BackButton. The user chose this drill-down inside the panel over opening a tab. Pure logic lives in
   `filtering.ts` and `open-project.ts` and is tested without React.
 - Opening uses the SSH Terminal plugin's actions, listed in `contributes.uses`: `terminal.open`,
   `terminal.listSessions` and `terminal.sendToSession`. With an absolute path and no command,

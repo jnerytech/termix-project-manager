@@ -11,7 +11,7 @@ O Termix não tem diretório inicial nem "startup command" por aba. Este plugin 
 
 - Cadastro manual de projetos: nome, host (entre os hosts SSH do Termix), pasta, tags e comando opcional
   (por exemplo `claude` ou `npm run dev`).
-- Painel na barra lateral com busca (nome, pasta, host e tags), filtro por tag (qualquer uma das escolhidas,
+- Painel na barra lateral que lista os hosts e, clicando num host, os projetos dele, com busca (nome, pasta, host e tags), filtro por tag (qualquer uma das escolhidas,
   ou "Sem tags"), visão agrupada por tag ou por host e ordenação por ordem salva, nome, host e pasta, ou abertos
   recentemente.
 - Clique no projeto: abre uma aba de terminal nova no host, faz o `cd` e roda o comando.
@@ -138,9 +138,12 @@ configurados aceitem.
 
 ## Usar
 
-1. Clique em **Projetos** na barra lateral e depois em **Novo projeto**.
-2. Escolha o host, informe a pasta e, se quiser, tags e um comando. Clique em **Save**.
-3. Clique no projeto para abrir o terminal. Pelo teclado, abra a paleta de comandos e digite o nome do
+1. Clique em **Projetos** na barra lateral. O painel lista seus hosts SSH com a quantidade de projetos de
+   cada um, e **Todos os projetos** no topo. A busca acha o host pelo nome ou pelos projetos dele.
+2. Clique num host para ver os projetos dele; a seta volta para os hosts.
+3. Clique em **Novo projeto**. Dentro de um host, ele já vem selecionado. Informe a pasta e, se quiser, tags
+   e um comando. Clique em **Save**.
+4. Clique no projeto para abrir o terminal. Pelo teclado, abra a paleta de comandos e digite o nome do
    projeto.
 
 Para usar as pastas do WSL a partir do app do Windows, cadastre o WSL como host SSH no Termix: um `sshd`

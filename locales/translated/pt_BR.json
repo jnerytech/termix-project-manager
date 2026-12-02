@@ -31,7 +31,12 @@
     "deleteFailed": "Não foi possível excluir o projeto.",
     "sortBy": "Ordenar por",
     "preferenceFailed": "Não foi possível salvar a preferência.",
-    "groupBy": "Agrupar projetos"
+    "groupBy": "Agrupar projetos",
+    "allProjects": "Todos os projetos",
+    "searchHosts": "Buscar hosts ou projetos",
+    "back": "Voltar aos hosts",
+    "noHosts": "Nenhum host SSH ainda.",
+    "noHostMatches": "Nenhum host encontrado."
   },
   "dialog": {
     "newTitle": "Novo projeto",
