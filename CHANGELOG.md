@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+### Changed
+
+- Opening a project clears the screen after the cd, so the terminal shows only the prompt in the project folder; the host's login message goes too
+- Every project opens the same way, typing the cd once the terminal connects
+
 ## 1.2.0
 
 ### Changed
