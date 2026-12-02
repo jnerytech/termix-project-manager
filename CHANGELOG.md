@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+### Fixed
+
+- Opening a project typed nothing and timed out: terminal tabs in their own frames never report that they connected, so the plugin now tries the send until the session takes it
+
 ## 1.3.0
 
 ### Changed
