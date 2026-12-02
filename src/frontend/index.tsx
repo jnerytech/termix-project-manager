@@ -6,7 +6,7 @@ import {
   type TermixApp,
 } from "@termix-ssh/plugin-sdk/frontend";
 
-const TAB_ID = "hello-world";
+const TAB_ID = "project-manager";
 
 interface Note {
   id: number;

@@ -19,11 +19,11 @@ export function registerRoutes(
 
   /**
    * @openapi
-   * /plugin-api/hello-world/notes:
+   * /plugin-api/project-manager/notes:
    *   get:
    *     summary: List the signed-in user's notes and the admin greeting
    *     tags:
-   *       - Hello World
+   *       - Project Manager
    *     responses:
    *       200:
    *         description: The greeting and the notes, newest first
@@ -41,11 +41,11 @@ export function registerRoutes(
 
   /**
    * @openapi
-   * /plugin-api/hello-world/notes:
+   * /plugin-api/project-manager/notes:
    *   post:
    *     summary: Add a note for the signed-in user
    *     tags:
-   *       - Hello World
+   *       - Project Manager
    *     requestBody:
    *       required: true
    *       content:

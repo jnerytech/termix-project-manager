@@ -4,20 +4,20 @@
     {
       "as": "owner",
       "method": "POST",
-      "path": "/plugin-api/hello-world/notes",
+      "path": "/plugin-api/project-manager/notes",
       "body": { "text": "authz-own-note" }
     }
   ],
   "routes": {
-    "GET /plugin-api/hello-world/notes": {
+    "GET /plugin-api/project-manager/notes": {
       "access": "user",
-      "permission": "hello-world.use",
+      "permission": "project-manager.use",
       "filtered": true,
       "note": "Lists only the caller's own notes"
     },
-    "POST /plugin-api/hello-world/notes": {
+    "POST /plugin-api/project-manager/notes": {
       "access": "user",
-      "permission": "hello-world.use",
+      "permission": "project-manager.use",
       "body": { "text": "authz" }
     }
   }

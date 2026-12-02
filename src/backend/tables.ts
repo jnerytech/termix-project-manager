@@ -6,7 +6,7 @@ import {
   timestamp,
 } from "@termix-ssh/plugin-sdk/db";
 
-// Stored as p_hello_world_notes. The prefix comes from the plugin id.
+// Stored as p_project_manager_notes. The prefix comes from the plugin id.
 export const notes = defineTable(
   "notes",
   {
@@ -16,7 +16,9 @@ export const notes = defineTable(
     createdAt: timestamp().notNull().defaultNow(),
   },
   {
-    indexes: [{ name: "idx_p_hello_world_notes_user_id", columns: ["userId"] }],
+    indexes: [
+      { name: "idx_p_project_manager_notes_user_id", columns: ["userId"] },
+    ],
   },
 );
 

@@ -17,7 +17,7 @@ export function registerOperations(
   if (typeof ctx.operations?.register !== "function") return;
   const client = () => ctx.db.client<BetterSQLite3Database>();
 
-  ctx.operations.register("hello-world.count-notes", {
+  ctx.operations.register("project-manager.count-notes", {
     run: async () => {
       const userId = ctx.currentActor() as string;
       const rows = await (
@@ -37,7 +37,7 @@ export function registerOperations(
     },
   });
 
-  ctx.operations.register("hello-world.add-note", {
+  ctx.operations.register("project-manager.add-note", {
     describe: (input) => `Would add the note ${String(input.text)}`,
     run: async (input) => {
       const userId = ctx.currentActor() as string;

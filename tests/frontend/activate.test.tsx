@@ -21,11 +21,11 @@ afterEach(async () => {
 describe(`${manifest.id} activate`, () => {
   it("registers the rail item and tab", async () => {
     rendered = await renderWithApp(plugin, { manifest, locales });
-    expect(rendered.registered.tabs()).toEqual(["hello-world"]);
+    expect(rendered.registered.tabs()).toEqual(["project-manager"]);
     expect(rendered.registered.railItems()).toEqual([
       expect.objectContaining({
-        id: "hello-world",
-        permission: "hello-world.use",
+        id: "project-manager",
+        permission: "project-manager.use",
       }),
     ]);
   });
@@ -43,7 +43,7 @@ describe(`${manifest.id} activate`, () => {
         })),
       } as never,
     });
-    rendered.renderTab("hello-world", { isVisible: true });
+    rendered.renderTab("project-manager", { isVisible: true });
     expect(await screen.findByText("Hi there")).toBeTruthy();
     expect(screen.getByText("first")).toBeTruthy();
   });
@@ -59,7 +59,7 @@ describe(`${manifest.id} activate`, () => {
         }),
       } as never,
     });
-    rendered.renderTab("hello-world", { isVisible: true });
+    rendered.renderTab("project-manager", { isVisible: true });
     await screen.findByText(locales.tab.empty);
     fireEvent.change(screen.getByPlaceholderText(locales.tab.placeholder), {
       target: { value: "note" },
