@@ -1,24 +1,4 @@
 {
   "$schema": "https://raw.githubusercontent.com/Termix-SSH/Termix/main/scripts/authz/authz.schema.json",
-  "seed": [
-    {
-      "as": "owner",
-      "method": "POST",
-      "path": "/plugin-api/project-manager/notes",
-      "body": { "text": "authz-own-note" }
-    }
-  ],
-  "routes": {
-    "GET /plugin-api/project-manager/notes": {
-      "access": "user",
-      "permission": "project-manager.use",
-      "filtered": true,
-      "note": "Lists only the caller's own notes"
-    },
-    "POST /plugin-api/project-manager/notes": {
-      "access": "user",
-      "permission": "project-manager.use",
-      "body": { "text": "authz" }
-    }
-  }
+  "routes": {}
 }

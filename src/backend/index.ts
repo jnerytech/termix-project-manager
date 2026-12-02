@@ -1,13 +1,8 @@
-import type { Router } from "express";
 import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
-import { notes } from "./tables.js";
-import { registerOperations } from "./operations.js";
-import { registerRoutes } from "./routes.js";
+import { projects } from "./tables.js";
 
 export async function activate(ctx: PluginContext) {
-  const notesTable = await ctx.db.define(notes);
-  registerRoutes(ctx.http.router<Router>(), ctx, notesTable);
-  registerOperations(ctx, notesTable);
+  await ctx.db.define(projects);
 }
 
 export async function deactivate() {

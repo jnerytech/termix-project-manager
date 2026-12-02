@@ -24,23 +24,17 @@
     "termix": ">=26.11.2-0",
     "api": "^2.7.0"
   },
-  "capabilities": [
-    "db:own",
-    "network:serve",
-    "ui:surface",
-    "operations:provide"
-  ],
+  "capabilities": ["db:own", "network:serve", "ui:surface"],
   "sandbox": {
     "schedules": [],
     "events": []
   },
   "contributes": {
-    "tabs": [
+    "panels": [
       {
-        "id": "project-manager",
-        "titleKey": "tab.title",
-        "icon": "Hand",
-        "openFrom": ["rail"]
+        "id": "projects",
+        "titleKey": "nav.projects",
+        "icon": "FolderGit2"
       }
     ],
     "permissions": [
@@ -50,58 +44,7 @@
         "descriptionKey": "permissions.use.description",
         "defaultRoles": ["admin", "user"]
       }
-    ],
-    "settings": {
-      "admin": [
-        {
-          "key": "greeting",
-          "type": "string",
-          "labelKey": "settings.admin.greeting.label",
-          "descriptionKey": "settings.admin.greeting.description",
-          "default": "Hello"
-        }
-      ]
-    },
-    "operations": {
-      "actions": [
-        {
-          "id": "project-manager.count-notes",
-          "titleKey": "operations.count.title",
-          "scope": "server",
-          "risk": "read",
-          "permission": "use",
-          "surfaces": {
-            "palette": false
-          }
-        },
-        {
-          "id": "project-manager.add-note",
-          "titleKey": "operations.add.title",
-          "icon": "Plus",
-          "scope": "server",
-          "risk": "change",
-          "permission": "use",
-          "dryRun": "describe",
-          "inputs": [
-            {
-              "key": "text",
-              "type": "string",
-              "labelKey": "operations.add.text",
-              "required": true
-            }
-          ]
-        }
-      ],
-      "signals": [
-        {
-          "id": "project-manager.notes",
-          "titleKey": "operations.count.title",
-          "read": "project-manager.count-notes",
-          "scope": "server",
-          "kind": "count"
-        }
-      ]
-    }
+    ]
   },
   "locales": "locales",
   "platforms": ["linux", "win32", "darwin"]

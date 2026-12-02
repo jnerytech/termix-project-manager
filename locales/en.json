@@ -3,34 +3,17 @@
     "name": "Project Manager",
     "description": "Save projects as a host plus a folder and open a terminal right inside them in one click."
   },
-  "tab": {
-    "title": "Project Manager",
-    "empty": "No notes yet.",
-    "placeholder": "Write a note",
-    "add": "Add",
-    "error": "Could not load or save notes."
+  "nav": {
+    "projects": "Projects"
+  },
+  "panel": {
+    "empty": "No projects yet.",
+    "emptyHint": "Save a host and a folder as a project to open a terminal right inside it."
   },
   "permissions": {
     "use": {
       "title": "Use Project Manager",
-      "description": "Open the Project Manager tab and keep notes in it."
-    }
-  },
-  "settings": {
-    "admin": {
-      "greeting": {
-        "label": "Greeting",
-        "description": "Shown at the top of the Project Manager tab."
-      }
-    }
-  },
-  "operations": {
-    "count": {
-      "title": "Notes"
-    },
-    "add": {
-      "title": "Add a note",
-      "text": "Note"
+      "description": "Save projects and open terminals in them."
     }
   }
 }

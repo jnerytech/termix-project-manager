@@ -1,7 +1,7 @@
 {
   "version": 1,
   "tables": {
-    "notes": {
+    "projects": {
       "columns": {
         "id": {
           "type": "id",
@@ -13,19 +13,54 @@
           "length": 255,
           "notNull": true
         },
-        "text": {
+        "hostId": {
+          "type": "refHost",
+          "notNull": true
+        },
+        "name": {
+          "type": "varchar",
+          "length": 120,
+          "notNull": true
+        },
+        "path": {
           "type": "text",
           "notNull": true
+        },
+        "tags": {
+          "type": "text",
+          "notNull": true,
+          "defaultValue": "[]"
+        },
+        "command": {
+          "type": "text"
+        },
+        "enabled": {
+          "type": "boolean",
+          "notNull": true,
+          "defaultValue": true
+        },
+        "syncId": {
+          "type": "varchar",
+          "length": 255,
+          "unique": true
         },
         "createdAt": {
           "type": "timestamp",
           "notNull": true,
           "defaultNow": true
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "notNull": true,
+          "defaultNow": true
+        },
+        "lastOpenedAt": {
+          "type": "timestamp"
         }
       },
       "indexes": [
         {
-          "name": "idx_p_project_manager_notes_user_id",
+          "name": "idx_p_project_manager_projects_user_id",
           "columns": [
             "userId"
           ]
