@@ -1,0 +1,86 @@
+{
+  "plugin": {
+    "name": "Project Manager",
+    "description": "Salve projetos como um host e uma pasta e abra um terminal já dentro deles com um clique."
+  },
+  "nav": {
+    "projects": "Projetos"
+  },
+  "panel": {
+    "search": "Buscar projetos",
+    "add": "Novo projeto",
+    "empty": "Nenhum projeto ainda.",
+    "emptyHint": "Salve um host e uma pasta como projeto para abrir um terminal já dentro dela.",
+    "noMatches": "Nenhum projeto encontrado.",
+    "filterByTag": "Filtrar por tag",
+    "noTags": "Sem tags",
+    "viewByTag": "Agrupar por tag",
+    "viewAsList": "Mostrar como lista",
+    "showDisabled": "Mostrar projetos desativados ({{count}})",
+    "hideDisabled": "Ocultar projetos desativados ({{count}})",
+    "hostMissing": "Host indisponível",
+    "openDisabled": "Este projeto está desativado. Ative-o para abrir.",
+    "edit": "Editar",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir projeto",
+    "deleteDescription": "Excluir {{name}}? A pasta no host não é alterada.",
+    "created": "Projeto salvo",
+    "updated": "Projeto atualizado",
+    "loadFailed": "Não foi possível carregar os projetos.",
+    "updateFailed": "Não foi possível atualizar o projeto.",
+    "deleteFailed": "Não foi possível excluir o projeto.",
+    "sortBy": "Ordenar por",
+    "preferenceFailed": "Não foi possível salvar a preferência."
+  },
+  "dialog": {
+    "newTitle": "Novo projeto",
+    "editTitle": "Editar projeto",
+    "name": "Nome",
+    "namePlaceholder": "Meu projeto",
+    "host": "Host",
+    "hostPlaceholder": "Escolha um host",
+    "path": "Pasta",
+    "pathHint": "Um caminho absoluto, ou dentro da sua pasta pessoal, como ~/repos/app.",
+    "tags": "Tags",
+    "tagsHint": "Separadas por vírgula.",
+    "tagsPlaceholder": "trabalho, pessoal",
+    "command": "Comando (opcional)",
+    "commandHint": "Roda na pasta assim que o terminal conecta, como claude ou npm run dev.",
+    "nameRequired": "Dê um nome ao projeto.",
+    "hostRequired": "Escolha um host.",
+    "pathRequired": "Informe a pasta.",
+    "saveFailed": "Não foi possível salvar o projeto."
+  },
+  "open": {
+    "terminal": "Não foi possível abrir um terminal. O plugin SSH Terminal está ativado?",
+    "timeout": "O terminal de {{name}} não conectou a tempo, então a pasta e o comando não foram enviados.",
+    "send": "O terminal de {{name}} abriu, mas não foi possível enviar a pasta e o comando."
+  },
+  "permissions": {
+    "use": {
+      "title": "Usar o Project Manager",
+      "description": "Salvar projetos e abrir terminais neles."
+    }
+  },
+  "settings": {
+    "sortBy": {
+      "label": "Ordenar projetos por",
+      "description": "A ordem do painel de projetos. A paleta de comandos sempre mostra primeiro os abertos recentemente.",
+      "options": {
+        "saved": "Ordem em que foram salvos",
+        "name": "Nome",
+        "path": "Host e pasta",
+        "recent": "Abertos recentemente"
+      }
+    },
+    "groupByTag": {
+      "label": "Agrupar por tag",
+      "description": "Mostra os projetos sob um título por tag em vez de uma lista única."
+    }
+  },
+  "palette": {
+    "hint": "Abrir projeto"
+  }
+}

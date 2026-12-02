@@ -12,19 +12,6 @@ https://docs.termix.site/develop instead.
 
 If the guide and the SDK's TypeScript types disagree, the types are right.
 
-## First time setup
-
-If `manifest.json` still has the id `hello-world`, this plugin was just made from the template. Ask the
-user for the plugin's id, name and description, then:
-
-1. In `manifest.json`, set `id`, `name`, `description`, `author`, `repository`, `docs`, `category`,
-   `icon` and `features`. The id is lowercase with dashes and can't change after the first release.
-2. Rename every `hello-world`, `hello_world` and `Hello World` to match: `package.json`,
-   `locales/en.json`, the index name in `src/backend/tables.ts`, the API paths in `src/backend/routes.ts`,
-   the tab id in `src/frontend/index.tsx`, the tests, `docs/index.md`, `CONTRIBUTING.md` and `README.md`.
-3. Delete `migrations/` and run `npm run migrations` so the tables use the new id.
-4. Replace the example notes feature with the real one, and fill in "About this plugin" below.
-
 ## Commands
 
 ```bash
@@ -78,4 +65,28 @@ file per theme scoped under `.<id>`). A theme only plugin has no `src/`: just `m
 Keep this section current when the plugin changes: what it does, how it is put together, decisions that
 aren't obvious from the code, and anything that has bitten you before.
 
-- What it does: a template example that keeps short notes per user. Replace this.
+- What it does: the VS Code Project Manager idea for Termix. Saved projects (host, folder, tags,
+  optional command) per user; clicking one opens a terminal tab on the host in the folder and runs the
+  command. Manual only: no auto discovery of projects, ever.
+- Backend: one table (`p_project_manager_projects`, tags as JSON text parsed in `repository.ts`),
+  `validation.ts` for input rules, routes in `routes.ts`. Every query is scoped to `ctx.currentActor()`.
+  Create and host changes need `ctx.hosts.checkAccess(hostId, "connect")` (`hosts:read`).
+- Frontend: rail item + `projects` panel, a palette group, all in `src/frontend/`. Pure logic lives in
+  `filtering.ts` and `open-project.ts` and is tested without React.
+- Opening uses the SSH Terminal plugin's actions, listed in `contributes.uses`: `terminal.open`,
+  `terminal.listSessions` and `terminal.sendToSession`. With an absolute path and no command,
+  `terminal.open` gets `path` and the terminal does the cd. Otherwise the tab opens without a path and,
+  once a new session on that host is `connected`, the plugin sends `cd <path> && <command>` as one line.
+- Decided with the user: **no fallback**. If the session does not connect within the timeout, nothing is
+  typed; only a toast. Don't add a retry or a cd-only fallback without asking.
+- Bitten before:
+  - The SDK's tsconfig is not strict, so `!result.ok` does not narrow a `{ ok: true } | { ok: false }`
+    union. Use a type predicate (`failed()` in `validation.ts`) or give both branches the field.
+  - The SSH Terminal's own cd single-quotes the whole path (`cd '~/x'`), which stops `~` expanding.
+    That is why `~` paths go through the send path, with the `~` outside the quotes (`cdCommand`).
+  - Host ids reach the frontend as strings; compare with `Number(...)`.
+  - In tests, `app.listHosts()` goes to the network and fails; `app.getHost()` reads the seeded hosts.
+    The code prefers `getHost` and lists only when one is missing.
+  - `renderWithApp` grants no permissions unless `permissions` is passed.
+- Testing in the real app: the user runs the Termix desktop app on Windows. Pack in WSL and install the
+  `.tmxplug` from Plugins → Install from file (developer mode on). See README.

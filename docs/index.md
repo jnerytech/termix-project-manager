@@ -1,12 +1,29 @@
-Project Manager adds a tab where you can save short notes. It is a small example plugin to copy when you start your own.
+Project Manager keeps a list of your projects, each a host, a folder and an optional command. Click one and a terminal opens on that host, already in the folder, with the command running.
 
 ## Turn it on
 
 1. Install Project Manager from the Plugins tab.
-2. Open the Project Manager tab from the sidebar.
+2. Make sure the SSH Terminal plugin is on. Project Manager opens its terminals through it.
+3. Open Projects from the sidebar.
 
 ## Use it
 
-Type a note and press Add. Notes are stored on the server and each user sees only their own. Using the tab needs the Use Project Manager permission, which admins and users get by default.
+Press New project. Pick a host, enter the folder and, if you like, tags and a command such as `claude` or `npm run dev`, then press Save.
 
-Admins can change the greeting at the top of the tab in Settings, under Project Manager.
+- **Folder:** an absolute path like `/home/dev/repos/app`, or one under your home folder like `~/repos/app`.
+- **Tags:** separated by commas. Use them to filter and group the list.
+- **Command:** one line. It runs in the folder once the terminal connects.
+
+Click a project to open it. Each click opens a new terminal tab. You can also open the command palette and type the project's name; the palette lists recently opened projects first.
+
+At the top of the panel you can search by name, folder, host or tag, filter by tag (a project shows when it has any of the tags you picked, and No tags picks projects without one), switch between a list and a view grouped by tag, and change the sort order. The sort and the grouping are saved for you.
+
+Hover a project to edit, disable or delete it. Disabled projects leave the list and the palette until you show them with the eye button and enable them again. Deleting a project never touches the folder on the host.
+
+## How the folder and command are sent
+
+For an absolute folder with no command, the terminal changes to the folder itself. Otherwise Project Manager opens the tab, waits for its connection and types `cd <folder> && <command>` as one line, so the command only runs in the right folder. If the terminal doesn't connect within 20 seconds, nothing is typed and a message says so.
+
+The `cd` is for POSIX shells such as bash and zsh.
+
+Each person sees only their own projects. Removing a host removes its projects.

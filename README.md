@@ -1,152 +1,124 @@
-<div align="center">
+# Project Manager para o Termix
 
-<img src="https://termix.site/img/logo.svg" width="120" alt="Termix Logo" />
+Plugin do [Termix](https://github.com/Termix-SSH/Termix) inspirado na extensão
+[Project Manager](https://github.com/alefragnani/vscode-project-manager) do VS Code. Você salva projetos (um
+host, uma pasta e, se quiser, um comando) e, com um clique, abre uma aba de terminal nesse host já dentro da
+pasta, com o comando rodando.
 
-<h1>Termix Plugin Template</h1>
+O Termix não tem diretório inicial nem "startup command" por aba. Este plugin resolve isso.
 
-<p>A starter template for building your own Termix plugin</p>
+## O que ele faz
 
-<p>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/Termix-SSH/Termix-Plugin-Template"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/Termix-SSH/Termix-Plugin-Template?label=OpenSSF%20Scorecard&style=flat&color=F39044&labelColor=1a1a1a" /></a>
-</p>
+- Cadastro manual de projetos: nome, host (entre os hosts SSH do Termix), pasta, tags e comando opcional
+  (por exemplo `claude` ou `npm run dev`).
+- Painel na barra lateral com busca (nome, pasta, host e tags), filtro por tag (qualquer uma das escolhidas,
+  ou "Sem tags"), visão agrupada por tag e ordenação por ordem salva, nome, host e pasta, ou abertos
+  recentemente.
+- Clique no projeto: abre uma aba de terminal nova no host, faz o `cd` e roda o comando.
+- Os projetos também aparecem na paleta de comandos, com os abertos recentemente primeiro.
+- Editar, desativar (some da lista e da paleta) e excluir projetos.
+- Cada usuário vê só os próprios projetos. Excluir um host exclui os projetos dele.
 
-</div>
+Não há descoberta automática de projetos: nada varre pastas ou repositórios.
 
-<br />
+## Requisitos
 
-## Overview
+- Termix 26.11.2 ou mais novo, servidor ou app desktop.
+- O plugin oficial **SSH Terminal** ligado. É ele que abre a aba e recebe o `cd` e o comando.
 
-[Termix](https://github.com/Termix-SSH/Termix) is self-hosted, plugin-based server management, and every feature outside the core is a plugin. This template is a small Project Manager plugin you can copy to start your own. It has one of each thing most plugins need, set up the same way as the official plugins.
+## Como o terminal abre
 
-<br />
+- **Caminho absoluto sem comando:** o SSH Terminal abre a aba e faz o `cd` sozinho.
+- **Com comando, ou caminho com `~`:** o plugin abre a aba, espera a sessão nova desse host conectar e
+  digita `cd <pasta> && <comando>` em uma linha só. O comando nunca roda antes do `cd` nem em outra pasta.
+  O `~` fica fora das aspas para o shell expandir.
+- Se a sessão não conectar em 20 segundos, nada é digitado: a aba continua aberta e um aviso explica o que
+  aconteceu. Não há plano alternativo.
 
-## Features
+O caminho tem de ser absoluto (`/home/dev/repos/app`) ou começar com `~/`. O comando é uma linha só. O `cd`
+usa sintaxe POSIX (bash, zsh, sh), então hosts Windows não funcionam.
 
-- A tab opened from the sidebar
-- Two API routes behind a permission
-- An admin setting
-- A table with migrations for SQLite, PostgreSQL and MySQL
-- Backend and frontend tests
-- A release workflow that builds and publishes your plugin as a GitHub release, ready to submit to the [community registry](https://github.com/Termix-SSH/Termix-Registry)
-- A CI workflow that checks the lockfile and known vulnerabilities, tests, builds and packs the plugin and lints its workflows with zizmor
-- An OpenSSF Scorecard workflow that rates your repo's security practices each week and shows the result on [scorecard.dev](https://scorecard.dev/). Change the badge link at the top of this README to your repo
-- A Dependabot config that keeps npm packages and actions current
+## Instalar
 
-<br />
+O plugin é distribuído como um arquivo `.tmxplug`. Primeiro gere o arquivo (veja [Gerar o
+`.tmxplug`](#gerar-o-tmxplug)) e depois instale no app desktop ou no servidor.
 
-## Getting Started
+### No app desktop (Windows)
 
-You need Node 24 and a Termix server you are an admin on. The full guide is at [docs.termix.site/develop](https://docs.termix.site/develop).
+O app desktop tem um backend próprio e roda plugins sem servidor.
 
-1. Click Use this template on GitHub to make your own repo, then clone it.
-2. In `manifest.json`, change `id`, `name`, `description`, `author`, `repository` and `docs`. The id is lowercase with dashes, like `my-plugin`. Then search the repo for `project-manager`, `project_manager` and `Project Manager` and rename them to match: `package.json`, `locales/en.json`, the index name in `src/backend/tables.ts`, the API paths in `src/backend/routes.ts`, the tab id in `src/frontend/index.tsx` and the tests.
-3. Install the packages, then delete `migrations/` and write it again for your id:
+1. No app, abra **Settings → General** e ligue **Plugin developer mode**.
+2. Abra **Plugins**. Na aba dos instalados, clique em **Install from file**.
+3. Escolha o `.tmxplug`. Se ele foi gerado no WSL, o Explorer do Windows encontra o arquivo em
+   `\\wsl.localhost\Ubuntu-24.04\home\dev\repos\ws-termix-plugin\termix-project-manager\`.
+4. Aprove as permissões pedidas e ligue o plugin. O ícone **Projetos** aparece na barra lateral.
 
-   ```bash
-   npm install
-   npm run migrations
-   ```
+Para atualizar, gere um `.tmxplug` novo e instale de novo do mesmo jeito.
 
-4. In Termix, open Settings, then General, and turn on Plugin developer mode. Then make an API key under Settings, API keys.
-5. Build and install the plugin on your server. It rebuilds and reinstalls every time you save a file:
+### Num servidor Termix
 
-   ```bash
-   npx termix-plugin dev --server http://localhost:30001 --key tmx_your_key
-   ```
+1. Entre como admin. Em **Settings → General**, ligue **Plugin developer mode**.
+2. Em **Plugins → Install from file**, envie o `.tmxplug`.
+3. Aprove as permissões e ligue o plugin.
 
-6. Run the tests and checks before you push:
+Se o servidor tiver `TERMIX_REQUIRE_SIGNED_PLUGINS=true`, a instalação por arquivo fica bloqueada: é preciso
+assinar o pacote (`npm run sign`) com uma chave que o servidor aceite.
 
-   ```bash
-   npm test
-   npm run typecheck
-   npm run validate
-   npm run build
-   ```
+Durante o desenvolvimento, `npx termix-plugin dev --server http://<servidor>:<porta> --key tmx_...` (a API
+key é criada em **Settings → API keys**) reconstrói e reinstala o plugin a cada alteração. Depois de cada
+reinstalação, recarregue a página.
 
-7. Using an AI coding tool? It reads `AGENTS.md` (or `CLAUDE.md`), which points it to the full plugin guide that ships with the SDK. Keep the About this plugin section in `AGENTS.md` up to date.
+### Instalações por arquivo aparecem como "unverified"
 
-8. Write your docs in `docs/`. `docs/index.md` is the page people see first. Settings, permissions, environment variables and the API reference are added for you from `manifest.json` and the `@openapi` comments on your routes.
+Isso é normal para plugins que não vêm do registry. Se um dia o plugin for publicado no registry da
+comunidade, o repositório precisa ser público. Veja "Submitting to the community registry" em
+`node_modules/@termix-ssh/plugin-sdk/PLUGIN-GUIDE.md`.
 
-When you change a table in `src/backend/tables.ts`, run `npm run migrations` to write the SQLite, PostgreSQL and MySQL migrations. `npm run pack` writes `<id>-<version>.tmxplug` of the built plugin, which you can install from a file in the Plugins tab while developer mode is on.
+## Gerar o `.tmxplug`
 
-## Releasing
+Precisa de Node 22.12 ou mais novo.
 
-Work happens on a `dev-X.Y.Z` branch made from `main`, named after the version it will ship as. `main` only changes when a release merges a dev branch into it.
+```bash
+npm install
+npm run build
+npm run pack      # gera project-manager-<versão>.tmxplug na raiz do repositório
+```
 
-Run the Release workflow by hand from the dev branch:
+## Usar
 
-- beta publishes `X.Y.Z-beta.N` (N counts up on its own). Termix only offers it to people who turned on Beta versions for this plugin. Run it as often as you like.
-- stable releases `X.Y.Z`, merges the dev branch into `main`, deletes the dev branch and removes that version's beta releases. Add a `## X.Y.Z` section to `CHANGELOG.md` first, it becomes the release notes.
-- dry-run builds and packs without publishing anything.
+1. Clique em **Projetos** na barra lateral e depois em **Novo projeto**.
+2. Escolha o host, informe a pasta e, se quiser, tags e um comando. Clique em **Save**.
+3. Clique no projeto para abrir o terminal. Pelo teclado, abra a paleta de comandos e digite o nome do
+   projeto.
 
-Releases are immutable. A release is made as a draft, gets its files, then is published, and after that its tag and files can never change. A version that already has a release is refused, so a fix always ships as a new version. Turn on immutable releases in your repo settings (Settings, General, Releases).
+Para usar as pastas do WSL a partir do app do Windows, cadastre o WSL como host SSH no Termix: um `sshd`
+rodando no WSL e o host apontando para `localhost`.
 
-No secrets are needed. The workflow records GitHub build provenance for the `.tmxplug` so the community registry can check where it was built. If a dev branch changes files in `.github/workflows`, add a `TERMIX_PAT` secret (a token with `repo` and `workflow` scopes) so the release can push it to `main`.
+## Desenvolvimento
 
-## Submitting to the community registry
+```bash
+npm test             # testes (Vitest): validação, repositório, rotas, painel, abertura do terminal
+npm run typecheck
+npm run validate     # manifest, migrations, changelog e docs
+npm run format:check
+npx termix-plugin migrations --check
+```
 
-Once a version is released, you can submit it to the [Termix community registry](https://github.com/Termix-SSH/Termix-Registry). The Release run's summary shows the `sha256` to put in your submission. Every version is reviewed by a person before it is listed. See the [guide](https://docs.termix.site/develop/community-registry).
+Estrutura:
 
-Once it is listed, admins who turn on the community registry in Plugins, Registries can install it from Browse.
+| Arquivo                          | O que faz                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| `src/backend/tables.ts`          | Tabela `p_project_manager_projects`                                             |
+| `src/backend/validation.ts`      | Regras de entrada (nome, pasta, tags, comando)                                  |
+| `src/backend/repository.ts`      | CRUD por usuário                                                                |
+| `src/backend/routes.ts`          | `GET/POST /projects`, `PATCH/DELETE /projects/:id`, `POST /projects/:id/opened` |
+| `src/frontend/ProjectsPanel.tsx` | Painel: lista, busca, filtro, agrupamento, ordenação                            |
+| `src/frontend/ProjectDialog.tsx` | Criar e editar                                                                  |
+| `src/frontend/open-project.ts`   | Abrir a aba, esperar a conexão e enviar `cd` e comando                          |
+| `src/frontend/filtering.ts`      | Busca, filtro por tag, agrupamento e ordenação                                  |
 
-## Sponsors
+Mais detalhes para quem for mexer no código estão em [AGENTS.md](AGENTS.md).
 
-For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
+## Licença
 
-<!-- SPONSORS:START -->
-
-<div align="center">
-
-<br />
-
-<a href="https://www.blacksmith.sh/">
-  <img src="https://termix.site/img/sponsors/blacksmith.svg" height="40" alt="Blacksmith" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://www.cloudflare.com/">
-  <img src="https://termix.site/img/sponsors/cloudflare.png" height="40" alt="Cloudflare" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://akamai.com/">
-  <img src="https://termix.site/img/sponsors/akamai.svg" height="40" alt="Akamai" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://aws.amazon.com/">
-  <img src="https://termix.site/img/sponsors/aws.png" height="40" alt="AWS" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://rackgenius.com/">
-  <img src="https://termix.site/img/sponsors/rackgenius.png" height="40" alt="Rack Genius" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://ginernet.com/">
-  <img src="https://termix.site/img/sponsors/ginernet.png" height="40" alt="Ginernet" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://www.hetzner.com/?mtm_campaign=termix&mtm_medium=referral&mtm_content=sponsoring_link">
-  <img src="https://termix.site/img/sponsors/hetzner.png" height="40" alt="Hetzner" />
-</a>
-&nbsp;&nbsp;&nbsp;
-<a href="https://emberswan.com/">
-  <img src="https://termix.site/img/sponsors/emberswan.png" height="40" alt="Ember Swan" />
-</a>
-
-</div>
-
-<!-- SPONSORS:END -->
-
-<br />
-
-## Support
-
-Bugs and ideas for the template go in this repo: [report a bug](https://github.com/Termix-SSH/Termix-Plugin-Template/issues/new?template=bug_report.yml) or [request a feature](https://github.com/Termix-SSH/Termix-Plugin-Template/issues/new?template=feature_request.yml).
-
-Problems with Termix itself (login, hosts, credentials, sharing, sync) go in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose). Not sure where it goes? Open it there and it will be moved.
-
-Add as much detail as you can, in English if possible. For questions about building plugins, join the [Discord](https://discord.gg/jVQGdvHDrf) server.
-
-<br />
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache-2.0. Veja [LICENSE](LICENSE).
