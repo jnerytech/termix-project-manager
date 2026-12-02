@@ -162,11 +162,40 @@ describe("openProject", () => {
     ).toEqual({ ok: false, reason: "terminal" });
   });
 
-  it("reports when the session refuses the input", async () => {
-    const terminal = fakeTerminal(
-      [[], [{ id: "new", hostId: 7, connected: true }]],
-      false,
+  it("takes a session from another frame, which never reports connected", async () => {
+    // The terminal plugin's hub publishes a session before it connects and
+    // never updates it, so `connected` is missing; the send answers false
+    // until the session is live.
+    const terminal = fakeTerminal([[], [{ id: "tab", hostId: 7 }]]);
+    terminal.sendToSession
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
+    expect(
+      await openProject(target({ command: "claude" }), terminal, fakeClock()),
+    ).toEqual({ ok: true });
+    expect(terminal.sendToSession).toHaveBeenCalledTimes(3);
+    expect(terminal.sendToSession).toHaveBeenLastCalledWith(
+      "tab",
+      "cd '/home/dev/repos/api' && clear && claude",
+      { run: true },
     );
+  });
+
+  it("times out when the session never takes the input", async () => {
+    const terminal = fakeTerminal([[], [{ id: "tab", hostId: 7 }]], false);
+    expect(
+      await openProject(target(), terminal, {
+        ...fakeClock(),
+        timeoutMs: 1000,
+      }),
+    ).toEqual({ ok: false, reason: "timeout" });
+    expect(terminal.sendToSession.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("reports when sending to the session fails", async () => {
+    const terminal = fakeTerminal([[], [{ id: "new", hostId: 7 }]]);
+    terminal.sendToSession.mockRejectedValue(new Error("gone"));
     expect(
       await openProject(target({ command: "claude" }), terminal, fakeClock()),
     ).toEqual({ ok: false, reason: "send" });

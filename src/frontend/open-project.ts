@@ -109,6 +109,13 @@ export async function openProject(
     return { ok: false, reason: "terminal" };
   }
 
+  // Sessions in other frames come through the terminal plugin's hub, which
+  // publishes a session once, before it connects, and never says when it
+  // does: `connected` stays unset there. So any new session on the host that
+  // is not reported as disconnected is taken, and the send itself tells
+  // whether it is live: sendToSession checks the live connection and answers
+  // false until then, so it is tried again until the deadline.
+  const line = startLine(target.path, target.command);
   const deadline = now() + timeoutMs;
   while (now() < deadline) {
     const sessions = await terminal.listSessions().catch(() => []);
@@ -116,15 +123,16 @@ export async function openProject(
       (session) =>
         !before.has(session.id) &&
         Number(session.hostId) === target.hostId &&
-        session.connected === true,
+        session.connected !== false,
     );
     if (fresh) {
-      const sent = await terminal
-        .sendToSession(fresh.id, startLine(target.path, target.command), {
-          run: true,
-        })
-        .catch(() => false);
-      return sent === false ? { ok: false, reason: "send" } : { ok: true };
+      let sent: unknown;
+      try {
+        sent = await terminal.sendToSession(fresh.id, line, { run: true });
+      } catch {
+        return { ok: false, reason: "send" };
+      }
+      if (sent !== false) return { ok: true };
     }
     await sleep(pollMs);
   }

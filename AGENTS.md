@@ -93,6 +93,10 @@ aren't obvious from the code, and anything that has bitten you before.
   - In tests, `app.listHosts()` goes to the network and fails; `app.getHost()` reads the seeded hosts.
     The code prefers `getHost` and lists only when one is missing.
   - `renderWithApp` grants no permissions unless `permissions` is passed.
+  - `terminal.listSessions` lists tabs from other frames through the SSH Terminal's session hub, which
+    publishes a session once, before it connects, and never updates it: `connected` is missing there.
+    Don't wait for `connected === true`; `sendToSession` checks the live connection and answers false
+    until it is up, so `openProject` retries the send until the deadline.
   - The `groupBy` setting (none/tag/host) replaced 1.0's `groupByTag` boolean; `readGroupBy` still
     reads the old key, so keep that fallback.
 - Testing in the real app: the user runs the Termix desktop app on Windows and installs from this repo's
