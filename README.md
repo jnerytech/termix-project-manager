@@ -40,22 +40,49 @@ usa sintaxe POSIX (bash, zsh, sh), então hosts Windows não funcionam.
 
 ## Instalar
 
-O plugin é distribuído como um arquivo `.tmxplug`. Primeiro gere o arquivo (veja [Gerar o
-`.tmxplug`](#gerar-o-tmxplug)) e depois instale no app desktop ou no servidor.
+### Pelo registry do GitHub (recomendado)
 
-### No app desktop (Windows)
+Este repositório serve um registry de plugins do Termix. Instalando por ele, as versões novas aparecem em
+**Plugins → Updates**.
+
+1. Em **Plugins → Registries**, clique em **Add registry** e cole:
+
+   ```
+   https://raw.githubusercontent.com/jnerytech/termix-project-manager/main/registry/index.json
+   ```
+
+2. Confira se a impressão digital da chave que o Termix mostra é a desta chave pública e confirme:
+
+   ```
+   TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=
+   ```
+
+3. Em **Plugins → Browse**, procure **Project Manager** e instale. Aprove as permissões pedidas.
+
+O Termix confere cada download contra o sha256 e a assinatura Ed25519 do índice, com a chave fixada quando
+o registry foi adicionado. Um índice adulterado não consegue fazer instalar outro arquivo.
+
+### Por arquivo
+
+Também dá para instalar um `.tmxplug` direto, por exemplo um gerado localmente (veja [Gerar o
+`.tmxplug`](#gerar-o-tmxplug)) ou baixado das
+[releases](https://github.com/jnerytech/termix-project-manager/releases).
+
+#### No app desktop (Windows)
 
 O app desktop tem um backend próprio e roda plugins sem servidor.
 
-1. No app, abra **Settings → General** e ligue **Plugin developer mode**.
-2. Abra **Plugins**. Na aba dos instalados, clique em **Install from file**.
+1. No app, abra **Settings** e, na seção **General** das configurações de admin, ligue **Plugin developer
+   mode**.
+2. Abra **Plugins**. Na aba **Installed**, clique em **Install from file** (fica na barra da lista, ao lado
+   da ordenação). Ele não aparece em **Registries**.
 3. Escolha o `.tmxplug`. Se ele foi gerado no WSL, o Explorer do Windows encontra o arquivo em
    `\\wsl.localhost\Ubuntu-24.04\home\dev\repos\ws-termix-plugin\termix-project-manager\`.
 4. Aprove as permissões pedidas e ligue o plugin. O ícone **Projetos** aparece na barra lateral.
 
 Para atualizar, gere um `.tmxplug` novo e instale de novo do mesmo jeito.
 
-### Num servidor Termix
+#### Num servidor Termix
 
 1. Entre como admin. Em **Settings → General**, ligue **Plugin developer mode**.
 2. Em **Plugins → Install from file**, envie o `.tmxplug`.
@@ -68,11 +95,9 @@ Durante o desenvolvimento, `npx termix-plugin dev --server http://<servidor>:<po
 key é criada em **Settings → API keys**) reconstrói e reinstala o plugin a cada alteração. Depois de cada
 reinstalação, recarregue a página.
 
-### Instalações por arquivo aparecem como "unverified"
+#### Instalações por arquivo aparecem como "unverified"
 
-Isso é normal para plugins que não vêm do registry. Se um dia o plugin for publicado no registry da
-comunidade, o repositório precisa ser público. Veja "Submitting to the community registry" em
-`node_modules/@termix-ssh/plugin-sdk/PLUGIN-GUIDE.md`.
+Isso é normal para plugins instalados por arquivo. Pelo registry eles chegam assinados.
 
 ## Gerar o `.tmxplug`
 
@@ -83,6 +108,33 @@ npm install
 npm run build
 npm run pack      # gera project-manager-<versão>.tmxplug na raiz do repositório
 ```
+
+## Publicar uma versão
+
+A chave privada do registry fica em `~/.config/termix-plugin/termix-plugin-signing.key`, fora do
+repositório. Guarde uma cópia em lugar seguro: sem ela não dá para publicar versões que os apps já
+configurados aceitem.
+
+1. Suba `version` em `manifest.json` e `package.json` e escreva a seção da versão no `CHANGELOG.md`.
+2. Gere, assine e registre:
+
+   ```bash
+   npm run build && npm run pack
+   TERMIX_PLUGIN_SIGNING_KEY="$(cat ~/.config/termix-plugin/termix-plugin-signing.key)" \
+     npx termix-plugin sign project-manager-<versão>.tmxplug
+   npm run registry      # confere a assinatura e atualiza registry/index.json
+   ```
+
+3. Crie a release com os dois arquivos e publique o índice:
+
+   ```bash
+   gh release create v<versão> project-manager-<versão>.tmxplug project-manager-<versão>.tmxplug.sig \
+     --notes-file <(npx termix-plugin changelog --version <versão>)
+   git add registry/index.json && git commit -m "chore: publish <versão> to the registry" && git push
+   ```
+
+   Crie a release **antes** de subir o índice, para o índice nunca apontar para um arquivo que ainda não
+   existe.
 
 ## Usar
 

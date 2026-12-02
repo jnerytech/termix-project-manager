@@ -1,0 +1,51 @@
+{
+  "registry": "jnerytech",
+  "name": "jnerytech Termix plugins",
+  "apiVersion": 1,
+  "publicKey": "TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=",
+  "updatedAt": "2026-12-02T18:17:31.444Z",
+  "plugins": [
+    {
+      "id": "project-manager",
+      "name": "Project Manager",
+      "description": "Save projects as a host plus a folder and open a terminal right inside them in one click.",
+      "author": "jnerytech",
+      "category": "Productivity",
+      "repository": "https://github.com/jnerytech/termix-project-manager",
+      "icon": "FolderGit2",
+      "features": [
+        "Saved projects: a host, a folder and an optional command",
+        "Open a terminal already inside the project folder",
+        "Search and filter projects by tag",
+        "Group projects by tag",
+        "Projects in the command palette"
+      ],
+      "docs": "https://github.com/jnerytech/termix-project-manager/tree/main/docs",
+      "contributes": ["panels", "permissions", "settings", "uses"],
+      "versions": [],
+      "gated": [
+        {
+          "version": "1.0.0",
+          "api": "2",
+          "url": "https://github.com/jnerytech/termix-project-manager/releases/download/v1.0.0/project-manager-1.0.0.tmxplug",
+          "sha256": "ca69f3a856baaed0987a199d4de495274e3f0c432b821d4de1e7ae90b9560283",
+          "signature": "FDbZAXRcLcfFxnF5J0AmVHCnQeGJIyi8OUNSqdqsNvOxAB5ZQbR+NTIdb7x0CUOkNWcJGynxWlHwR9ppg1JlCw==",
+          "size": 53335,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "hosts:read"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/jnerytech/termix-project-manager/releases/tag/v1.0.0",
+          "publishedAt": "2026-12-02T18:17:31.444Z",
+          "notes": "### Added\n\n- Projects: a host, a folder, tags and an optional command, saved per user\n- A Projects panel with search, a tag filter, a view grouped by tag and four sort orders\n- Click a project to open a terminal on its host in the folder, then run its command\n- Projects in the command palette, recently opened first\n- Edit, disable and delete projects\n- Brazilian Portuguese translation"
+        }
+      ]
+    }
+  ]
+}
