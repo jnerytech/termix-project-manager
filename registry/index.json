@@ -3,7 +3,7 @@
   "name": "jnerytech Termix plugins",
   "apiVersion": 1,
   "publicKey": "TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=",
-  "updatedAt": "2026-12-02T20:33:21.896Z",
+  "updatedAt": "2026-12-02T20:42:32.051Z",
   "plugins": [
     {
       "id": "project-manager",
@@ -24,6 +24,27 @@
       "contributes": ["panels", "permissions", "settings", "uses"],
       "versions": [],
       "gated": [
+        {
+          "version": "1.3.1",
+          "api": "2",
+          "url": "https://github.com/jnerytech/termix-project-manager/releases/download/v1.3.1/project-manager-1.3.1.tmxplug",
+          "sha256": "4b7b25478095b56fe6994f1daf02a51f279ece64efdaa7068cc66ec66653864a",
+          "signature": "E1qJvpEii257r+CaWazDJ8kIedoFBHP323AfsR7MQfYEMoto8g9SCdUm7QQRxJuQ/vV1kb101gnrNw/HIk5zDg==",
+          "size": 60183,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "hosts:read"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/jnerytech/termix-project-manager/releases/tag/v1.3.1",
+          "publishedAt": "2026-12-02T20:42:32.051Z",
+          "notes": "### Fixed\n\n- Opening a project typed nothing and timed out: terminal tabs in their own frames never report that they connected, so the plugin now tries the send until the session takes it"
+        },
         {
           "version": "1.3.0",
           "api": "2",
