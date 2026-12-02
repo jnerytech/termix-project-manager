@@ -24,7 +24,7 @@
     "termix": ">=26.11.2-0",
     "api": "^2.7.0"
   },
-  "capabilities": ["db:own", "network:serve", "ui:surface"],
+  "capabilities": ["db:own", "network:serve", "ui:surface", "hosts:read"],
   "sandbox": {
     "schedules": [],
     "events": []

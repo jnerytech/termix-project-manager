@@ -1,4 +1,50 @@
 {
   "$schema": "https://raw.githubusercontent.com/Termix-SSH/Termix/main/scripts/authz/authz.schema.json",
-  "routes": {}
+  "seed": [
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/project-manager/projects",
+      "body": {
+        "hostId": "{{host}}",
+        "name": "authz-own-project",
+        "path": "/tmp"
+      },
+      "capture": { "project-manager.project": "id" }
+    }
+  ],
+  "routes": {
+    "GET /plugin-api/project-manager/projects": {
+      "access": "user",
+      "permission": "project-manager.use",
+      "filtered": true,
+      "note": "Lists only the caller's own projects"
+    },
+    "POST /plugin-api/project-manager/projects": {
+      "access": "user",
+      "permission": "project-manager.use",
+      "resource": { "kind": "host", "min": "connect" },
+      "body": { "hostId": "{{host}}", "name": "authz", "path": "/tmp" }
+    },
+    "PATCH /plugin-api/project-manager/projects/:id": {
+      "access": "user",
+      "permission": "project-manager.use",
+      "resource": { "kind": "own", "fixture": "project-manager.project" },
+      "params": { "id": "project-manager.project" },
+      "body": { "name": "authz-own-renamed" }
+    },
+    "DELETE /plugin-api/project-manager/projects/:id": {
+      "access": "user",
+      "permission": "project-manager.use",
+      "resource": { "kind": "own", "fixture": "project-manager.project" },
+      "params": { "id": "project-manager.project" },
+      "destructive": true
+    },
+    "POST /plugin-api/project-manager/projects/:id/opened": {
+      "access": "user",
+      "permission": "project-manager.use",
+      "resource": { "kind": "own", "fixture": "project-manager.project" },
+      "params": { "id": "project-manager.project" }
+    }
+  }
 }
