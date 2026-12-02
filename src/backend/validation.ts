@@ -22,14 +22,27 @@ export interface ProjectFields {
 
 export type ProjectPatch = Partial<ProjectFields>;
 
-export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
+export interface Failure {
+  ok: false;
+  error: string;
+}
+
+export type Checked<T> = { ok: true; value: T } | Failure;
+
+/**
+ * A type predicate rather than `!checked.ok`: the SDK's tsconfig is not
+ * strict, and without strictNullChecks a boolean discriminant does not
+ * narrow the union.
+ */
+export const failed = (checked: Checked<unknown>): checked is Failure =>
+  !checked.ok;
 
 // Line breaks would end the typed command early; NUL and other control
 // characters have no place in a folder name or a command line.
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
-const fail = (error: string): { ok: false; error: string } => ({
+const fail = (error: string): Failure => ({
   ok: false,
   error,
 });
@@ -112,17 +125,17 @@ const isObject = (body: unknown): body is Record<string, unknown> =>
 export function checkNewProject(body: unknown): Checked<ProjectFields> {
   if (!isObject(body)) return fail("a JSON object is required");
   const hostId = checkHostId(body.hostId);
-  if (!hostId.ok) return hostId;
+  if (failed(hostId)) return hostId;
   const name = checkName(body.name);
-  if (!name.ok) return name;
+  if (failed(name)) return name;
   const path = checkPath(body.path);
-  if (!path.ok) return path;
+  if (failed(path)) return path;
   const tags = checkTags(body.tags);
-  if (!tags.ok) return tags;
+  if (failed(tags)) return tags;
   const command = checkCommand(body.command);
-  if (!command.ok) return command;
+  if (failed(command)) return command;
   const enabled = checkEnabled(body.enabled);
-  if (!enabled.ok) return enabled;
+  if (failed(enabled)) return enabled;
   return {
     ok: true,
     value: {
@@ -154,7 +167,7 @@ export function checkProjectPatch(body: unknown): Checked<ProjectPatch> {
   for (const [key, value] of Object.entries(body)) {
     if (!(key in checkers)) return fail(`unknown field ${key}`);
     const checked = checkers[key as keyof ProjectFields](value);
-    if (!checked.ok) return checked;
+    if (failed(checked)) return checked;
     patch[key] = checked.value;
   }
   if (Object.keys(patch).length === 0) return fail("nothing to change");
