@@ -3,7 +3,7 @@
   "name": "jnerytech Termix plugins",
   "apiVersion": 1,
   "publicKey": "TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=",
-  "updatedAt": "2026-12-02T19:08:38.319Z",
+  "updatedAt": "2026-12-02T20:33:21.896Z",
   "plugins": [
     {
       "id": "project-manager",
@@ -24,6 +24,27 @@
       "contributes": ["panels", "permissions", "settings", "uses"],
       "versions": [],
       "gated": [
+        {
+          "version": "1.3.0",
+          "api": "2",
+          "url": "https://github.com/jnerytech/termix-project-manager/releases/download/v1.3.0/project-manager-1.3.0.tmxplug",
+          "sha256": "ab735ba707bbb56d50693f659505a78ef700300139d973cc31ecbd6097a15553",
+          "signature": "MES2uIgTlS0OAmEAoaIYTxGf8bo+FZ0StsYbnO+R0OLDzUeRB9IcRHGWD5wmGwBQ8S0XAaAKRcAMA/qcKLJhDw==",
+          "size": 59902,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "hosts:read"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/jnerytech/termix-project-manager/releases/tag/v1.3.0",
+          "publishedAt": "2026-12-02T20:33:21.896Z",
+          "notes": "### Changed\n\n- Opening a project clears the screen after the cd, so the terminal shows only the prompt in the project folder; the host's login message goes too\n- Every project opens the same way, typing the cd once the terminal connects"
+        },
         {
           "version": "1.2.0",
           "api": "2",
