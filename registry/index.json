@@ -3,7 +3,7 @@
   "name": "jnerytech Termix plugins",
   "apiVersion": 1,
   "publicKey": "TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=",
-  "updatedAt": "2026-12-02T18:17:31.444Z",
+  "updatedAt": "2026-12-02T18:47:29.091Z",
   "plugins": [
     {
       "id": "project-manager",
@@ -17,13 +17,34 @@
         "Saved projects: a host, a folder and an optional command",
         "Open a terminal already inside the project folder",
         "Search and filter projects by tag",
-        "Group projects by tag",
+        "Group projects by tag or by host",
         "Projects in the command palette"
       ],
       "docs": "https://github.com/jnerytech/termix-project-manager/tree/main/docs",
       "contributes": ["panels", "permissions", "settings", "uses"],
       "versions": [],
       "gated": [
+        {
+          "version": "1.1.0",
+          "api": "2",
+          "url": "https://github.com/jnerytech/termix-project-manager/releases/download/v1.1.0/project-manager-1.1.0.tmxplug",
+          "sha256": "6a3ceda28090329cf1e59d59b7bd3068a9f95b2c6af94ae1285f3c9ce0f5d83e",
+          "signature": "j1qRR3Yj8bN21CmsFhyQVfOSz032PfPvShUbFmA9hBDVWWRzERs+NNedI20h436Vj5sF7dUbLY/Fb5+DEJUYAA==",
+          "size": 56673,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "hosts:read"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/jnerytech/termix-project-manager/releases/tag/v1.1.0",
+          "publishedAt": "2026-12-02T18:47:29.091Z",
+          "notes": "### Added\n\n- Group projects by host: the grouping button is now a menu with no grouping, by tag and by host\n\n### Changed\n\n- The group-by-tag switch became a \"Group projects\" setting; a view grouped by tag carries over"
+        },
         {
           "version": "1.0.0",
           "api": "2",
