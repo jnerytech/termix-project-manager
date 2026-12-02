@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+### Changed
+
+- The Projects panel opens on your hosts, each with its project count; click one to see its projects, or All projects for every one
+- The host search also finds a host by the name, folder or tags of a project on it
+- A new project started inside a host is set to that host
+
 ## 1.1.0
 
 ### Added
