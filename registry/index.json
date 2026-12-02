@@ -3,7 +3,7 @@
   "name": "jnerytech Termix plugins",
   "apiVersion": 1,
   "publicKey": "TGc924TavR4+HmiiiOex6SCKWTSrDBfOV3ch2e6xO8A=",
-  "updatedAt": "2026-12-02T18:47:29.091Z",
+  "updatedAt": "2026-12-02T19:08:38.319Z",
   "plugins": [
     {
       "id": "project-manager",
@@ -24,6 +24,27 @@
       "contributes": ["panels", "permissions", "settings", "uses"],
       "versions": [],
       "gated": [
+        {
+          "version": "1.2.0",
+          "api": "2",
+          "url": "https://github.com/jnerytech/termix-project-manager/releases/download/v1.2.0/project-manager-1.2.0.tmxplug",
+          "sha256": "9b80ee69c666aec22435609a9b40275d0e99dc0320b01b8f925701d8da92e98d",
+          "signature": "GRCHBHjOox8lYSZd3OAIvzt1LY1YW4m0gWW3amy9HDThKLw17sVENTKehdP43Bb2Ztm3S1OxldlVEi+2uviJBw==",
+          "size": 59821,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "hosts:read"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/jnerytech/termix-project-manager/releases/tag/v1.2.0",
+          "publishedAt": "2026-12-02T19:08:38.319Z",
+          "notes": "### Changed\n\n- The Projects panel opens on your hosts, each with its project count; click one to see its projects, or All projects for every one\n- The host search also finds a host by the name, folder or tags of a project on it\n- A new project started inside a host is set to that host"
+        },
         {
           "version": "1.1.0",
           "api": "2",
