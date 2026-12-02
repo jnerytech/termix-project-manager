@@ -6,6 +6,8 @@ import {
   hostLabel,
   NO_TAGS,
   parseTagInput,
+  readSort,
+  sortProjects,
 } from "../../src/frontend/filtering";
 import type { HostInfo, Project } from "../../src/frontend/types";
 
@@ -112,5 +114,56 @@ describe("parseTagInput", () => {
   it("splits on commas and drops blanks", () => {
     expect(parseTagInput(" work, node ,, ")).toEqual(["work", "node"]);
     expect(parseTagInput("")).toEqual([]);
+  });
+});
+
+describe("sortProjects", () => {
+  const list = [
+    project(1, {
+      name: "beta",
+      hostId: 2,
+      path: "/b",
+      lastOpenedAt: "2026-12-01T10:00:00Z",
+    }),
+    project(2, { name: "Alpha", hostId: 1, path: "/z" }),
+    project(3, {
+      name: "gamma",
+      hostId: 1,
+      path: "/a",
+      lastOpenedAt: "2026-12-02T09:00:00Z",
+    }),
+    project(4, { name: "alpha 10", hostId: 1, path: "/m" }),
+  ];
+  const ids = (sortBy: Parameters<typeof sortProjects>[1]) =>
+    sortProjects(list, sortBy, hosts).map((p) => p.id);
+
+  it("keeps the saved order", () => {
+    expect(ids("saved")).toEqual([1, 2, 3, 4]);
+  });
+
+  it("sorts by name, ignoring case", () => {
+    expect(ids("name")).toEqual([2, 4, 1, 3]);
+  });
+
+  it("sorts by host label, then folder", () => {
+    // root@10.0.0.2 sorts before wsl.
+    expect(ids("path")).toEqual([1, 3, 4, 2]);
+  });
+
+  it("puts the last opened first and the never opened after, by name", () => {
+    expect(ids("recent")).toEqual([3, 1, 2, 4]);
+  });
+
+  it("does not change the list it was given", () => {
+    sortProjects(list, "name", hosts);
+    expect(list.map((p) => p.id)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe("readSort", () => {
+  it("falls back to name for anything unknown", () => {
+    expect(readSort("recent")).toBe("recent");
+    expect(readSort("size")).toBe("name");
+    expect(readSort(undefined)).toBe("name");
   });
 });

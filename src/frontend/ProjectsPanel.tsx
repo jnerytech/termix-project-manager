@@ -14,6 +14,7 @@ import {
 import {
   useHosts,
   usePluginApi,
+  useSettings,
   useTranslation,
 } from "@termix-ssh/plugin-sdk/frontend";
 import {
@@ -26,6 +27,7 @@ import {
   LoadingState,
   PanelList,
   PanelToolbar,
+  ToolbarSelect,
   useConfirm,
 } from "@termix-ssh/plugin-sdk/ui";
 import { ProjectDialog } from "./ProjectDialog";
@@ -36,6 +38,10 @@ import {
   groupByTag,
   hostLabel,
   NO_TAGS,
+  readSort,
+  SORTS,
+  sortProjects,
+  type SortBy,
 } from "./filtering";
 import {
   errorMessage,
@@ -154,11 +160,19 @@ export function ProjectsPanel({
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [tagFilter, setTagFilter] = useState<string[]>([]);
-  const [grouped, setGrouped] = useState(false);
   const [showDisabled, setShowDisabled] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [creating, setCreating] = useState(false);
   const loadedOnce = useRef(false);
+
+  // Sort and grouping are kept in the user's settings, so they follow them.
+  const settings = useSettings("user");
+  const sortBy = readSort(settings.values.sortBy);
+  const grouped = settings.values.groupByTag === true;
+  const savePreference = (key: string, value: unknown) =>
+    void settings
+      .save({ ...settings.values, [key]: value })
+      .catch(() => toast.error(t("panel.preferenceFailed")));
 
   // Only hosts a terminal can open on.
   const hosts = useMemo<HostInfo[]>(
@@ -196,9 +210,13 @@ export function ProjectsPanel({
 
   const tags = useMemo(() => allTags(projects), [projects]);
   const disabledCount = projects.filter((project) => !project.enabled).length;
-  const visible = filterProjects(
-    projects,
-    { query, tags: tagFilter, showDisabled },
+  const visible = sortProjects(
+    filterProjects(
+      projects,
+      { query, tags: tagFilter, showDisabled },
+      hostsById,
+    ),
+    sortBy,
     hostsById,
   );
 
@@ -298,10 +316,19 @@ export function ProjectsPanel({
           ) : undefined
         }
       >
+        <ToolbarSelect<SortBy>
+          value={sortBy}
+          onChange={(next) => savePreference("sortBy", next)}
+          label={t("panel.sortBy")}
+          options={SORTS.map((value) => ({
+            value,
+            label: t(`settings.sortBy.options.${value}`),
+          }))}
+        />
         <Button
           variant="outline"
           size="icon"
-          onClick={() => setGrouped((on) => !on)}
+          onClick={() => savePreference("groupByTag", !grouped)}
           title={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
           aria-label={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
         >

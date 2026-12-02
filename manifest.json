@@ -45,7 +45,47 @@
         "defaultRoles": ["admin", "user"]
       }
     ],
-    "uses": ["terminal.open", "terminal.listSessions", "terminal.sendToSession"]
+    "uses": [
+      "terminal.open",
+      "terminal.listSessions",
+      "terminal.sendToSession"
+    ],
+    "settings": {
+      "user": [
+        {
+          "key": "sortBy",
+          "type": "select",
+          "labelKey": "settings.sortBy.label",
+          "descriptionKey": "settings.sortBy.description",
+          "default": "name",
+          "options": [
+            {
+              "value": "saved",
+              "labelKey": "settings.sortBy.options.saved"
+            },
+            {
+              "value": "name",
+              "labelKey": "settings.sortBy.options.name"
+            },
+            {
+              "value": "path",
+              "labelKey": "settings.sortBy.options.path"
+            },
+            {
+              "value": "recent",
+              "labelKey": "settings.sortBy.options.recent"
+            }
+          ]
+        },
+        {
+          "key": "groupByTag",
+          "type": "boolean",
+          "labelKey": "settings.groupByTag.label",
+          "descriptionKey": "settings.groupByTag.description",
+          "default": false
+        }
+      ]
+    }
   },
   "locales": "locales",
   "platforms": ["linux", "win32", "darwin"]

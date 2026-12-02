@@ -30,7 +30,9 @@
     "updated": "Project updated",
     "loadFailed": "Could not load projects.",
     "updateFailed": "Could not update the project.",
-    "deleteFailed": "Could not delete the project."
+    "deleteFailed": "Could not delete the project.",
+    "sortBy": "Sort by",
+    "preferenceFailed": "Could not save the preference."
   },
   "permissions": {
     "use": {
@@ -61,5 +63,24 @@
     "terminal": "Could not open a terminal. Is the SSH Terminal plugin turned on?",
     "timeout": "The terminal for {{name}} did not connect in time, so the folder and command were not sent.",
     "send": "The terminal for {{name}} opened, but the folder and command could not be sent."
+  },
+  "settings": {
+    "sortBy": {
+      "label": "Sort projects by",
+      "description": "The order of the projects panel. The command palette always lists recently opened projects first.",
+      "options": {
+        "saved": "Saved order",
+        "name": "Name",
+        "path": "Host and folder",
+        "recent": "Recently opened"
+      }
+    },
+    "groupByTag": {
+      "label": "Group by tag",
+      "description": "Show projects under a heading per tag instead of one list."
+    }
+  },
+  "palette": {
+    "hint": "Open project"
   }
 }

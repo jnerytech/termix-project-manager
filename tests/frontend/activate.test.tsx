@@ -73,6 +73,41 @@ describe(`${manifest.id} activate`, () => {
   });
 });
 
+describe("command palette", () => {
+  it("lists enabled projects, recently opened first", async () => {
+    const api = fakeApi([
+      project(1, { name: "old" }),
+      project(2, { name: "recent", lastOpenedAt: "2026-12-02T10:00:00Z" }),
+      project(3, { name: "off", enabled: false }),
+    ]);
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts,
+      permissions: ["project-manager.use"],
+      api: api as never,
+    });
+    expect(rendered.registered.paletteGroups()).toEqual(["projects"]);
+    const items = await rendered.loadPaletteGroup("projects");
+    expect(items.map((item) => item.title)).toEqual(["recent", "old"]);
+    expect(items[0]).toMatchObject({
+      description: "wsl:/home/dev/repos/p2",
+      hint: locales.palette.hint,
+    });
+  });
+
+  it("is empty without the use permission", async () => {
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts,
+      permissions: [],
+      api: fakeApi([project(1)]) as never,
+    });
+    expect(await rendered.loadPaletteGroup("projects")).toEqual([]);
+  });
+});
+
 describe("projects panel", () => {
   it("shows the empty state", async () => {
     await renderPanel([]);

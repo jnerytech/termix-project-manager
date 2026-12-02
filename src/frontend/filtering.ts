@@ -90,3 +90,54 @@ export function parseTagInput(text: string): string[] {
     .map((tag) => tag.trim())
     .filter(Boolean);
 }
+
+export const SORTS = ["saved", "name", "path", "recent"] as const;
+export type SortBy = (typeof SORTS)[number];
+
+/** A stored preference as a sort, falling back to name. */
+export function readSort(value: unknown): SortBy {
+  return SORTS.includes(value as SortBy) ? (value as SortBy) : "name";
+}
+
+const byText = (a: string, b: string) =>
+  a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
+
+/**
+ * saved: the order they were saved in. name: alphabetical. path: by host,
+ * then folder. recent: last opened first, never opened last (by name).
+ */
+export function sortProjects(
+  projects: Project[],
+  sortBy: SortBy,
+  hosts: Map<number, HostInfo>,
+): Project[] {
+  const list = [...projects];
+  switch (sortBy) {
+    case "saved":
+      return list.sort((a, b) => a.id - b.id);
+    case "name":
+      return list.sort((a, b) => byText(a.name, b.name) || a.id - b.id);
+    case "path":
+      return list.sort(
+        (a, b) =>
+          byText(
+            hostLabel(hosts.get(a.hostId)),
+            hostLabel(hosts.get(b.hostId)),
+          ) ||
+          byText(a.path, b.path) ||
+          a.id - b.id,
+      );
+    case "recent":
+      return list.sort((a, b) => {
+        if (a.lastOpenedAt && b.lastOpenedAt) {
+          return (
+            b.lastOpenedAt.localeCompare(a.lastOpenedAt) ||
+            byText(a.name, b.name)
+          );
+        }
+        if (a.lastOpenedAt) return -1;
+        if (b.lastOpenedAt) return 1;
+        return byText(a.name, b.name);
+      });
+  }
+}
