@@ -24,7 +24,7 @@ Hover a project to edit, disable or delete it. Disabled projects leave the list 
 
 ## How the folder and command are sent
 
-For an absolute folder with no command, the terminal changes to the folder itself. Otherwise Project Manager opens the tab, waits for its connection and types `cd <folder> && <command>` as one line, so the command only runs in the right folder. If the terminal doesn't connect within 20 seconds, nothing is typed and a message says so.
+Project Manager opens the tab, waits for its connection and types `cd <folder> && clear && <command>` as one line, so the command only runs in the right folder and the screen ends up clear, with the prompt already in the folder. The clear also removes the host's login message. If the terminal doesn't connect within 20 seconds, nothing is typed and a message says so.
 
 The `cd` is for POSIX shells such as bash and zsh.
 

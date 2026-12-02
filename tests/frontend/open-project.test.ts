@@ -58,21 +58,30 @@ describe("shellQuote and cdCommand", () => {
     expect(cdCommand("/tmp/$(reboot);x")).toBe("cd '/tmp/$(reboot);x'");
   });
 
-  it("runs the command only when the cd worked", () => {
-    expect(startLine("/srv/api", "claude")).toBe("cd '/srv/api' && claude");
-    expect(startLine("/srv/api", null)).toBe("cd '/srv/api'");
+  it("clears the screen and runs the command only when the cd worked", () => {
+    expect(startLine("/srv/api", "claude")).toBe(
+      "cd '/srv/api' && clear && claude",
+    );
+    expect(startLine("/srv/api", null)).toBe("cd '/srv/api' && clear");
   });
 });
 
 describe("openProject", () => {
-  it("lets the terminal do the cd for an absolute path with no command", async () => {
-    const terminal = fakeTerminal([[]]);
-    expect(await openProject(target(), terminal)).toEqual({ ok: true });
-    expect(terminal.open).toHaveBeenCalledWith({
-      path: "/home/dev/repos/api",
-      label: "api",
+  it("types the cd and a clear itself for an absolute path with no command", async () => {
+    const terminal = fakeTerminal([
+      [],
+      [{ id: "s1", hostId: 7, connected: true }],
+    ]);
+    expect(await openProject(target(), terminal, fakeClock())).toEqual({
+      ok: true,
     });
-    expect(terminal.sendToSession).not.toHaveBeenCalled();
+    // No path: the terminal's own cd would stay on screen.
+    expect(terminal.open).toHaveBeenCalledWith({ label: "api" });
+    expect(terminal.sendToSession).toHaveBeenCalledWith(
+      "s1",
+      "cd '/home/dev/repos/api' && clear",
+      { run: true },
+    );
   });
 
   it("waits for the new session to connect, then sends the cd and the command", async () => {
@@ -92,7 +101,7 @@ describe("openProject", () => {
     expect(terminal.sendToSession).toHaveBeenCalledTimes(1);
     expect(terminal.sendToSession).toHaveBeenCalledWith(
       "new",
-      "cd '/home/dev/repos/api' && claude",
+      "cd '/home/dev/repos/api' && clear && claude",
       { run: true },
     );
   });
@@ -106,7 +115,7 @@ describe("openProject", () => {
     expect(terminal.open).toHaveBeenCalledWith({ label: "api" });
     expect(terminal.sendToSession).toHaveBeenCalledWith(
       "s1",
-      "cd ~/'repos/api'",
+      "cd ~/'repos/api' && clear",
       { run: true },
     );
   });

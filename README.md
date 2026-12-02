@@ -28,10 +28,12 @@ Não há descoberta automática de projetos: nada varre pastas ou repositórios.
 
 ## Como o terminal abre
 
-- **Caminho absoluto sem comando:** o SSH Terminal abre a aba e faz o `cd` sozinho.
-- **Com comando, ou caminho com `~`:** o plugin abre a aba, espera a sessão nova desse host conectar e
-  digita `cd <pasta> && <comando>` em uma linha só. O comando nunca roda antes do `cd` nem em outra pasta.
-  O `~` fica fora das aspas para o shell expandir.
+- O plugin abre a aba, espera a sessão nova desse host conectar e digita `cd <pasta> && clear && <comando>`
+  em uma linha só. O `clear` deixa a tela limpa, só com o prompt já na pasta: a linha digitada e a mensagem
+  de boas-vindas do host somem. O comando nunca roda antes do `cd` nem em outra pasta.
+- O `~` fica fora das aspas para o shell expandir.
+- Uma sessão SSH não tem como começar numa pasta sem algo digitar o `cd`, por isso ele aparece por um
+  instante antes do `clear`.
 - Se a sessão não conectar em 20 segundos, nada é digitado: a aba continua aberta e um aviso explica o que
   aconteceu. Não há plano alternativo.
 

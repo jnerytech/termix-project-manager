@@ -76,16 +76,19 @@ aren't obvious from the code, and anything that has bitten you before.
   host's, with a BackButton. The user chose this drill-down inside the panel over opening a tab. Pure logic lives in
   `filtering.ts` and `open-project.ts` and is tested without React.
 - Opening uses the SSH Terminal plugin's actions, listed in `contributes.uses`: `terminal.open`,
-  `terminal.listSessions` and `terminal.sendToSession`. With an absolute path and no command,
-  `terminal.open` gets `path` and the terminal does the cd. Otherwise the tab opens without a path and,
-  once a new session on that host is `connected`, the plugin sends `cd <path> && <command>` as one line.
+  `terminal.listSessions` and `terminal.sendToSession`. The tab always opens without a path and, once a
+  new session on that host is `connected`, the plugin sends `cd <path> && clear && <command>` as one
+  line. The user asked for the clear so the typed cd doesn't stay on screen; `terminal.open`'s own
+  `path` is not used because its cd can't be cleared. A silent cwd would need the SSH Terminal to open
+  an exec channel instead of a shell; forking it was discussed and rejected (official ids can only come
+  from the official registry).
 - Decided with the user: **no fallback**. If the session does not connect within the timeout, nothing is
   typed; only a toast. Don't add a retry or a cd-only fallback without asking.
 - Bitten before:
   - The SDK's tsconfig is not strict, so `!result.ok` does not narrow a `{ ok: true } | { ok: false }`
     union. Use a type predicate (`failed()` in `validation.ts`) or give both branches the field.
   - The SSH Terminal's own cd single-quotes the whole path (`cd '~/x'`), which stops `~` expanding.
-    That is why `~` paths go through the send path, with the `~` outside the quotes (`cdCommand`).
+    `cdCommand` keeps the `~` outside the quotes.
   - Host ids reach the frontend as strings; compare with `Number(...)`.
   - In tests, `app.listHosts()` goes to the network and fails; `app.getHost()` reads the seeded hosts.
     The code prefers `getHost` and lists only when one is missing.

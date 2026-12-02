@@ -13,7 +13,7 @@ export interface TerminalSession {
 
 /** The SSH Terminal plugin's actions this plugin calls. */
 export interface TerminalBridge {
-  open: (options: { path?: string; label: string }) => Promise<unknown>;
+  open: (options: { label: string }) => Promise<unknown>;
   listSessions: () => Promise<TerminalSession[]>;
   sendToSession: (
     sessionId: string,
@@ -63,18 +63,15 @@ export function cdCommand(path: string): string {
   return `cd ${shellQuote(path)}`;
 }
 
-/** The line typed into the new terminal: the cd, then the command if any. */
-export function startLine(path: string, command: string | null): string {
-  const cd = cdCommand(path);
-  return command ? `${cd} && ${command}` : cd;
-}
-
 /**
- * Whether the terminal's own initialPath can do the cd. It quotes the whole
- * path, so a ~ would not expand, and it cannot run a command after.
+ * The line typed into the new terminal: the cd, a clear so the screen ends up
+ * empty with the prompt already in the folder (the typed line and the login
+ * banner go with it), then the command if any. Each step runs only when the
+ * one before it worked.
  */
-export function terminalCanCd(target: OpenTarget): boolean {
-  return !target.command && target.path.startsWith("/");
+export function startLine(path: string, command: string | null): string {
+  const line = `${cdCommand(path)} && clear`;
+  return command ? `${line} && ${command}` : line;
 }
 
 const defaultSleep = (ms: number) =>
@@ -83,11 +80,12 @@ const defaultSleep = (ms: number) =>
 /**
  * Opens a terminal for the project.
  *
- * With an absolute path and no command, the terminal plugin does the cd
- * itself. Otherwise the tab opens in the home folder and, once its session
- * connects, the cd and the command are typed as one line. If it does not
- * connect within the timeout nothing is typed: the tab stays open and the
- * caller says so.
+ * The tab opens in the home folder and, once its session connects, the cd,
+ * a clear and the command are typed as one line. The terminal's own
+ * initialPath is not used: it types a cd that stays on screen, quotes a ~ so
+ * it does not expand, and runs no command. If the session does not connect
+ * within the timeout nothing is typed: the tab stays open and the caller
+ * says so.
  */
 export async function openProject(
   target: OpenTarget,
@@ -100,15 +98,6 @@ export async function openProject(
     sleep = defaultSleep,
     now = Date.now,
   } = options;
-
-  if (terminalCanCd(target)) {
-    try {
-      await terminal.open({ path: target.path, label: target.name });
-      return { ok: true };
-    } catch {
-      return { ok: false, reason: "terminal" };
-    }
-  }
 
   // Sessions already open, so the new one can be told apart.
   const before = new Set(
