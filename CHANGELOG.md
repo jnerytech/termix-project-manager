@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+### Added
+
+- Group projects by host: the grouping button is now a menu with no grouping, by tag and by host
+
+### Changed
+
+- The group-by-tag switch became a "Group projects" setting; a view grouped by tag carries over
+
 ## 1.0.0
 
 ### Added
