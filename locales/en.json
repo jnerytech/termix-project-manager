@@ -7,13 +7,57 @@
     "projects": "Projects"
   },
   "panel": {
+    "search": "Search projects",
+    "add": "New project",
     "empty": "No projects yet.",
-    "emptyHint": "Save a host and a folder as a project to open a terminal right inside it."
+    "emptyHint": "Save a host and a folder as a project to open a terminal right inside it.",
+    "noMatches": "No projects match.",
+    "filterByTag": "Filter by tag",
+    "noTags": "No tags",
+    "viewByTag": "Group by tag",
+    "viewAsList": "Show as a list",
+    "showDisabled": "Show disabled projects ({{count}})",
+    "hideDisabled": "Hide disabled projects ({{count}})",
+    "hostMissing": "Host not available",
+    "openDisabled": "This project is disabled. Enable it to open it.",
+    "edit": "Edit",
+    "enable": "Enable",
+    "disable": "Disable",
+    "delete": "Delete",
+    "deleteTitle": "Delete project",
+    "deleteDescription": "Delete {{name}}? The folder on the host is not touched.",
+    "created": "Project saved",
+    "updated": "Project updated",
+    "loadFailed": "Could not load projects.",
+    "updateFailed": "Could not update the project.",
+    "deleteFailed": "Could not delete the project."
   },
   "permissions": {
     "use": {
       "title": "Use Project Manager",
       "description": "Save projects and open terminals in them."
     }
+  },
+  "dialog": {
+    "newTitle": "New project",
+    "editTitle": "Edit project",
+    "name": "Name",
+    "namePlaceholder": "My project",
+    "host": "Host",
+    "hostPlaceholder": "Pick a host",
+    "path": "Folder",
+    "pathHint": "An absolute path, or one under your home folder like ~/repos/app.",
+    "tags": "Tags",
+    "tagsHint": "Separated by commas.",
+    "tagsPlaceholder": "work, personal",
+    "command": "Command (optional)",
+    "commandHint": "Runs in the folder once the terminal connects, like claude or npm run dev.",
+    "nameRequired": "Give the project a name.",
+    "hostRequired": "Pick a host.",
+    "pathRequired": "Enter the folder.",
+    "saveFailed": "Could not save the project."
+  },
+  "open": {
+    "terminalUnavailable": "Could not open a terminal. Is the SSH Terminal plugin turned on?"
   }
 }

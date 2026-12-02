@@ -44,7 +44,8 @@
         "descriptionKey": "permissions.use.description",
         "defaultRoles": ["admin", "user"]
       }
-    ]
+    ],
+    "uses": ["terminal.open"]
   },
   "locales": "locales",
   "platforms": ["linux", "win32", "darwin"]

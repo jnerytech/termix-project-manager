@@ -1,0 +1,378 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+  Eye,
+  EyeOff,
+  FolderGit2,
+  FolderTree,
+  List,
+  Pencil,
+  Power,
+  PowerOff,
+  Trash2,
+} from "lucide-react";
+import {
+  useHosts,
+  usePluginApi,
+  useTranslation,
+} from "@termix-ssh/plugin-sdk/frontend";
+import {
+  Button,
+  EmptyState,
+  GroupHeading,
+  ListBadge,
+  ListRow,
+  ListRowAction,
+  LoadingState,
+  PanelList,
+  PanelToolbar,
+  useConfirm,
+} from "@termix-ssh/plugin-sdk/ui";
+import { ProjectDialog } from "./ProjectDialog";
+import { createProjectsApi } from "./projects-api";
+import {
+  allTags,
+  filterProjects,
+  groupByTag,
+  hostLabel,
+  NO_TAGS,
+} from "./filtering";
+import {
+  errorMessage,
+  type HostInfo,
+  type Project,
+  type ProjectInput,
+} from "./types";
+
+function TagChip({
+  label,
+  on,
+  onToggle,
+}: {
+  label: string;
+  on: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      className={`border px-1.5 py-0.5 text-[11px] leading-none transition-colors ${
+        on
+          ? "border-primary bg-primary/15 text-foreground"
+          : "border-border text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ProjectRow({
+  project,
+  host,
+  stripe,
+  onOpen,
+  onEdit,
+  onToggle,
+  onDelete,
+}: {
+  project: Project;
+  host: HostInfo | undefined;
+  stripe: number;
+  onOpen: () => void;
+  onEdit: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <ListRow
+      stripe={stripe}
+      tone="muted"
+      dimmed={!project.enabled}
+      icon={<FolderGit2 />}
+      title={project.name}
+      onClick={onOpen}
+      meta={
+        <span className="font-mono">
+          {host ? hostLabel(host) : t("panel.hostMissing")}:{project.path}
+        </span>
+      }
+      badges={
+        <>
+          {project.command && (
+            <ListBadge tone="brand">
+              <span className="font-mono normal-case">{project.command}</span>
+            </ListBadge>
+          )}
+          {project.tags.map((tag) => (
+            <ListBadge key={tag}>{tag}</ListBadge>
+          ))}
+        </>
+      }
+      actions={
+        <>
+          <ListRowAction label={t("panel.edit")} onClick={onEdit}>
+            <Pencil />
+          </ListRowAction>
+          <ListRowAction
+            label={t(project.enabled ? "panel.disable" : "panel.enable")}
+            onClick={onToggle}
+          >
+            {project.enabled ? <PowerOff /> : <Power />}
+          </ListRowAction>
+          <ListRowAction
+            label={t("panel.delete")}
+            tone="destructive"
+            onClick={onDelete}
+          >
+            <Trash2 />
+          </ListRowAction>
+        </>
+      }
+    />
+  );
+}
+
+export function ProjectsPanel({
+  active,
+  onOpen,
+}: {
+  active?: boolean;
+  /** Opens a terminal for the project on its host. */
+  onOpen: (project: Project) => void | Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const pluginApi = usePluginApi();
+  const api = useMemo(() => createProjectsApi(pluginApi), [pluginApi]);
+  const { hosts: allHosts } = useHosts();
+  const confirm = useConfirm();
+
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [grouped, setGrouped] = useState(false);
+  const [showDisabled, setShowDisabled] = useState(false);
+  const [editing, setEditing] = useState<Project | null>(null);
+  const [creating, setCreating] = useState(false);
+  const loadedOnce = useRef(false);
+
+  // Only hosts a terminal can open on.
+  const hosts = useMemo<HostInfo[]>(
+    () =>
+      allHosts
+        .filter((host) => host.enableSsh !== false)
+        .map((host) => ({
+          id: Number(host.id),
+          name: host.name,
+          ip: host.ip,
+          username: host.username,
+        })),
+    [allHosts],
+  );
+  const hostsById = useMemo(
+    () => new Map(hosts.map((host) => [host.id, host])),
+    [hosts],
+  );
+
+  const load = useCallback(async () => {
+    try {
+      setProjects(await api.list());
+    } catch (error) {
+      toast.error(errorMessage(error) || t("panel.loadFailed"));
+    }
+  }, [api, t]);
+
+  // Reload each time the panel is shown; the spinner only on the first load.
+  useEffect(() => {
+    if (!active) return;
+    const first = !loadedOnce.current;
+    loadedOnce.current = true;
+    void load().finally(() => first && setLoading(false));
+  }, [active, load]);
+
+  const tags = useMemo(() => allTags(projects), [projects]);
+  const disabledCount = projects.filter((project) => !project.enabled).length;
+  const visible = filterProjects(
+    projects,
+    { query, tags: tagFilter, showDisabled },
+    hostsById,
+  );
+
+  const toggleTag = (tag: string) =>
+    setTagFilter((current) =>
+      current.includes(tag)
+        ? current.filter((own) => own !== tag)
+        : [...current, tag],
+    );
+
+  async function save(input: ProjectInput) {
+    if (editing) {
+      await api.update(editing.id, input);
+      toast.success(t("panel.updated"));
+    } else {
+      await api.create(input);
+      toast.success(t("panel.created"));
+    }
+    await load();
+  }
+
+  async function run(action: () => Promise<unknown>, failKey: string) {
+    try {
+      await action();
+      await load();
+    } catch (error) {
+      toast.error(errorMessage(error) || t(failKey));
+    }
+  }
+
+  async function remove(project: Project) {
+    const ok = await confirm({
+      title: t("panel.deleteTitle"),
+      description: t("panel.deleteDescription", { name: project.name }),
+      confirmLabel: t("panel.delete"),
+    });
+    if (ok) await run(() => api.remove(project.id), "panel.deleteFailed");
+  }
+
+  function open(project: Project) {
+    if (!hostsById.has(project.hostId)) {
+      return void toast.error(t("panel.hostMissing"));
+    }
+    if (!project.enabled) return void toast.error(t("panel.openDisabled"));
+    void Promise.resolve(onOpen(project)).then(() => load());
+  }
+
+  const row = (project: Project, stripe: number) => (
+    <ProjectRow
+      key={project.id}
+      project={project}
+      host={hostsById.get(project.hostId)}
+      stripe={stripe}
+      onOpen={() => open(project)}
+      onEdit={() => setEditing(project)}
+      onToggle={() =>
+        void run(
+          () => api.update(project.id, { enabled: !project.enabled }),
+          "panel.updateFailed",
+        )
+      }
+      onDelete={() => void remove(project)}
+    />
+  );
+
+  const filtering = query.trim() !== "" || tagFilter.length > 0;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <PanelToolbar
+        search={query}
+        onSearchChange={setQuery}
+        searchPlaceholder={t("panel.search")}
+        onAdd={() => setCreating(true)}
+        addLabel={t("panel.add")}
+        below={
+          tags.length > 0 ? (
+            <div
+              className="flex flex-wrap gap-1"
+              role="group"
+              aria-label={t("panel.filterByTag")}
+            >
+              {tags.map((tag) => (
+                <TagChip
+                  key={tag}
+                  label={tag}
+                  on={tagFilter.includes(tag)}
+                  onToggle={() => toggleTag(tag)}
+                />
+              ))}
+              <TagChip
+                label={t("panel.noTags")}
+                on={tagFilter.includes(NO_TAGS)}
+                onToggle={() => toggleTag(NO_TAGS)}
+              />
+            </div>
+          ) : undefined
+        }
+      >
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setGrouped((on) => !on)}
+          title={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
+          aria-label={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
+        >
+          {grouped ? (
+            <List className="size-3.5" />
+          ) : (
+            <FolderTree className="size-3.5" />
+          )}
+        </Button>
+        {disabledCount > 0 && (
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setShowDisabled((on) => !on)}
+            title={t(
+              showDisabled ? "panel.hideDisabled" : "panel.showDisabled",
+              {
+                count: disabledCount,
+              },
+            )}
+            aria-label={t(
+              showDisabled ? "panel.hideDisabled" : "panel.showDisabled",
+              { count: disabledCount },
+            )}
+          >
+            {showDisabled ? (
+              <EyeOff className="size-3.5" />
+            ) : (
+              <Eye className="size-3.5" />
+            )}
+          </Button>
+        )}
+      </PanelToolbar>
+
+      <PanelList
+        empty={
+          loading ? (
+            <LoadingState />
+          ) : (
+            <EmptyState
+              icon={FolderGit2}
+              title={t(filtering ? "panel.noMatches" : "panel.empty")}
+              hint={filtering ? undefined : t("panel.emptyHint")}
+            />
+          )
+        }
+      >
+        {!loading &&
+          (grouped
+            ? groupByTag(visible).map((group) => (
+                <div key={group.tag ?? NO_TAGS}>
+                  <GroupHeading
+                    title={group.tag ?? t("panel.noTags")}
+                    count={group.projects.length}
+                  />
+                  {group.projects.map(row)}
+                </div>
+              ))
+            : visible.map(row))}
+      </PanelList>
+
+      <ProjectDialog
+        open={creating || editing !== null}
+        project={editing}
+        hosts={hosts}
+        onClose={() => {
+          setCreating(false);
+          setEditing(null);
+        }}
+        onSave={save}
+      />
+    </div>
+  );
+}
