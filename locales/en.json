@@ -58,6 +58,8 @@
     "saveFailed": "Could not save the project."
   },
   "open": {
-    "terminalUnavailable": "Could not open a terminal. Is the SSH Terminal plugin turned on?"
+    "terminal": "Could not open a terminal. Is the SSH Terminal plugin turned on?",
+    "timeout": "The terminal for {{name}} did not connect in time, so the folder and command were not sent.",
+    "send": "The terminal for {{name}} opened, but the folder and command could not be sent."
   }
 }

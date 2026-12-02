@@ -45,7 +45,7 @@
         "defaultRoles": ["admin", "user"]
       }
     ],
-    "uses": ["terminal.open"]
+    "uses": ["terminal.open", "terminal.listSessions", "terminal.sendToSession"]
   },
   "locales": "locales",
   "platforms": ["linux", "win32", "darwin"]

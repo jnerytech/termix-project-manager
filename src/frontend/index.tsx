@@ -7,6 +7,11 @@ import type {
 } from "@termix-ssh/plugin-sdk/frontend";
 import { ProjectsPanel } from "./ProjectsPanel";
 import { createProjectsApi } from "./projects-api";
+import {
+  openProject,
+  type TerminalBridge,
+  type TerminalSession,
+} from "./open-project";
 import type { Project } from "./types";
 
 const PANEL_ID = "projects";
@@ -22,16 +27,24 @@ export function activate(app: TermixApp): void {
     return hosts.find((host) => Number(host.id) === hostId) ?? null;
   }
 
-  async function openProject(project: Project): Promise<void> {
+  /** The SSH Terminal plugin's actions, aimed at one host. */
+  const terminalFor = (host: PluginHostRecord): TerminalBridge => ({
+    open: (options) => app.invokeAction("terminal.open", host, options),
+    listSessions: async () => {
+      const sessions = await app.invokeAction("terminal.listSessions");
+      return Array.isArray(sessions) ? (sessions as TerminalSession[]) : [];
+    },
+    sendToSession: (sessionId, text, options) =>
+      app.invokeAction("terminal.sendToSession", sessionId, text, options),
+  });
+
+  async function open(project: Project): Promise<void> {
     const host = await findHost(project.hostId);
     if (!host) return void toast.error(app.t("panel.hostMissing"));
-    try {
-      await app.invokeAction("terminal.open", host, {
-        path: project.path,
-        label: project.name,
-      });
-    } catch {
-      return void toast.error(app.t("open.terminalUnavailable"));
+    const result = await openProject(project, terminalFor(host));
+    if (!result.ok) {
+      toast.error(app.t(`open.${result.reason}`, { name: project.name }));
+      if (result.reason === "terminal") return;
     }
     await api.markOpened(project.id).catch(() => {});
   }
@@ -43,6 +56,6 @@ export function activate(app: TermixApp): void {
     permission: "use",
   });
   app.registerPanel(PANEL_ID, ({ active }: PanelProps) => (
-    <ProjectsPanel active={active} onOpen={openProject} />
+    <ProjectsPanel active={active} onOpen={open} />
   ));
 }
