@@ -1,7 +1,7 @@
 {
   "id": "project-manager",
   "name": "Project Manager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Save projects as a host plus a folder and open a terminal right inside them in one click.",
   "author": {
     "name": "jnerytech",
@@ -16,7 +16,7 @@
     "Saved projects: a host, a folder and an optional command",
     "Open a terminal already inside the project folder",
     "Search and filter projects by tag",
-    "Group projects by tag",
+    "Group projects by tag or by host",
     "Projects in the command palette"
   ],
   "env": [],
@@ -78,11 +78,25 @@
           ]
         },
         {
-          "key": "groupByTag",
-          "type": "boolean",
-          "labelKey": "settings.groupByTag.label",
-          "descriptionKey": "settings.groupByTag.description",
-          "default": false
+          "key": "groupBy",
+          "type": "select",
+          "labelKey": "settings.groupBy.label",
+          "descriptionKey": "settings.groupBy.description",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "labelKey": "settings.groupBy.options.none"
+            },
+            {
+              "value": "tag",
+              "labelKey": "settings.groupBy.options.tag"
+            },
+            {
+              "value": "host",
+              "labelKey": "settings.groupBy.options.host"
+            }
+          ]
         }
       ]
     }

@@ -88,5 +88,7 @@ aren't obvious from the code, and anything that has bitten you before.
   - In tests, `app.listHosts()` goes to the network and fails; `app.getHost()` reads the seeded hosts.
     The code prefers `getHost` and lists only when one is missing.
   - `renderWithApp` grants no permissions unless `permissions` is passed.
-- Testing in the real app: the user runs the Termix desktop app on Windows. Pack in WSL and install the
-  `.tmxplug` from Plugins → Install from file (developer mode on). See README.
+  - The `groupBy` setting (none/tag/host) replaced 1.0's `groupByTag` boolean; `readGroupBy` still
+    reads the old key, so keep that fallback.
+- Testing in the real app: the user runs the Termix desktop app on Windows and installs from this repo's
+  own registry (`registry/index.json`, see README "Publicar uma versão"). Release a new version there.

@@ -14,8 +14,6 @@
     "noMatches": "Nenhum projeto encontrado.",
     "filterByTag": "Filtrar por tag",
     "noTags": "Sem tags",
-    "viewByTag": "Agrupar por tag",
-    "viewAsList": "Mostrar como lista",
     "showDisabled": "Mostrar projetos desativados ({{count}})",
     "hideDisabled": "Ocultar projetos desativados ({{count}})",
     "hostMissing": "Host indisponível",
@@ -32,7 +30,8 @@
     "updateFailed": "Não foi possível atualizar o projeto.",
     "deleteFailed": "Não foi possível excluir o projeto.",
     "sortBy": "Ordenar por",
-    "preferenceFailed": "Não foi possível salvar a preferência."
+    "preferenceFailed": "Não foi possível salvar a preferência.",
+    "groupBy": "Agrupar projetos"
   },
   "dialog": {
     "newTitle": "Novo projeto",
@@ -75,9 +74,14 @@
         "recent": "Abertos recentemente"
       }
     },
-    "groupByTag": {
-      "label": "Agrupar por tag",
-      "description": "Mostra os projetos sob um título por tag em vez de uma lista única."
+    "groupBy": {
+      "label": "Agrupar projetos",
+      "description": "Mostra os projetos numa lista única, ou sob um título por tag ou por host.",
+      "options": {
+        "none": "Sem agrupamento",
+        "tag": "Por tag",
+        "host": "Por host"
+      }
     }
   },
   "palette": {

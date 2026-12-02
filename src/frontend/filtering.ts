@@ -60,26 +60,74 @@ export function filterProjects(
   });
 }
 
-export interface TagGroup {
-  /** The tag, or null for the projects without one. */
-  tag: string | null;
+/** A heading in the grouped views and the projects under it. */
+export interface ProjectGroup {
+  key: string;
+  /** The tag or host label; null for untagged projects or a host now gone. */
+  label: string | null;
   projects: Project[];
+}
+
+export const GROUPINGS = ["none", "tag", "host"] as const;
+export type GroupBy = (typeof GROUPINGS)[number];
+
+/**
+ * The stored grouping. Version 1.0 kept a groupByTag switch instead, so a
+ * true there still means tag.
+ */
+export function readGroupBy(values: Record<string, unknown>): GroupBy {
+  if (GROUPINGS.includes(values.groupBy as GroupBy)) {
+    return values.groupBy as GroupBy;
+  }
+  return values.groupByTag === true ? "tag" : "none";
 }
 
 /**
  * One group per tag, a project in each of its tags, then the untagged ones.
  * Keeps the order the projects came in within each group.
  */
-export function groupByTag(projects: Project[]): TagGroup[] {
-  const groups = allTags(projects).map((tag) => ({
-    tag,
+export function groupByTag(projects: Project[]): ProjectGroup[] {
+  const groups: ProjectGroup[] = allTags(projects).map((tag) => ({
+    key: `tag:${tag.toLowerCase()}`,
+    label: tag,
     projects: projects.filter((project) =>
       project.tags.some((own) => own.toLowerCase() === tag.toLowerCase()),
     ),
   }));
   const untagged = projects.filter((project) => project.tags.length === 0);
   return untagged.length > 0
-    ? [...groups, { tag: null, projects: untagged }]
+    ? [...groups, { key: "tag:", label: null, projects: untagged }]
+    : groups;
+}
+
+/**
+ * One group per host, sorted by the host's label, then the projects whose
+ * host is gone. Keeps the order the projects came in within each group.
+ */
+export function groupByHost(
+  projects: Project[],
+  hosts: Map<number, HostInfo>,
+): ProjectGroup[] {
+  const byHost = new Map<number, Project[]>();
+  const orphans: Project[] = [];
+  for (const project of projects) {
+    if (!hosts.has(project.hostId)) {
+      orphans.push(project);
+      continue;
+    }
+    const list = byHost.get(project.hostId) ?? [];
+    list.push(project);
+    byHost.set(project.hostId, list);
+  }
+  const groups: ProjectGroup[] = [...byHost.entries()]
+    .map(([hostId, list]) => ({
+      key: `host:${hostId}`,
+      label: hostLabel(hosts.get(hostId)),
+      projects: list,
+    }))
+    .sort((a, b) => byText(a.label, b.label));
+  return orphans.length > 0
+    ? [...groups, { key: "host:", label: null, projects: orphans }]
     : groups;
 }
 

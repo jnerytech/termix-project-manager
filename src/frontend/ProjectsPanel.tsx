@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+  Check,
   Eye,
   EyeOff,
   FolderGit2,
-  FolderTree,
   List,
   Pencil,
   Power,
   PowerOff,
+  Server,
+  Tags,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
 import {
   useHosts,
@@ -19,6 +22,10 @@ import {
 } from "@termix-ssh/plugin-sdk/frontend";
 import {
   Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   EmptyState,
   GroupHeading,
   ListBadge,
@@ -35,14 +42,25 @@ import { createProjectsApi } from "./projects-api";
 import {
   allTags,
   filterProjects,
+  GROUPINGS,
+  groupByHost,
   groupByTag,
   hostLabel,
   NO_TAGS,
+  readGroupBy,
   readSort,
   SORTS,
   sortProjects,
+  type GroupBy,
+  type ProjectGroup,
   type SortBy,
 } from "./filtering";
+
+const GROUP_ICONS: Record<GroupBy, LucideIcon> = {
+  none: List,
+  tag: Tags,
+  host: Server,
+};
 import {
   errorMessage,
   type HostInfo,
@@ -168,7 +186,7 @@ export function ProjectsPanel({
   // Sort and grouping are kept in the user's settings, so they follow them.
   const settings = useSettings("user");
   const sortBy = readSort(settings.values.sortBy);
-  const grouped = settings.values.groupByTag === true;
+  const groupBy = readGroupBy(settings.values);
   const savePreference = (key: string, value: unknown) =>
     void settings
       .save({ ...settings.values, [key]: value })
@@ -283,6 +301,13 @@ export function ProjectsPanel({
   );
 
   const filtering = query.trim() !== "" || tagFilter.length > 0;
+  const GroupIcon = GROUP_ICONS[groupBy];
+  const groups: ProjectGroup[] | null =
+    groupBy === "tag"
+      ? groupByTag(visible)
+      : groupBy === "host"
+        ? groupByHost(visible, hostsById)
+        : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -325,19 +350,33 @@ export function ProjectsPanel({
             label: t(`settings.sortBy.options.${value}`),
           }))}
         />
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => savePreference("groupByTag", !grouped)}
-          title={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
-          aria-label={t(grouped ? "panel.viewAsList" : "panel.viewByTag")}
-        >
-          {grouped ? (
-            <List className="size-3.5" />
-          ) : (
-            <FolderTree className="size-3.5" />
-          )}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              title={t("panel.groupBy")}
+              aria-label={t("panel.groupBy")}
+            >
+              <GroupIcon className="size-3.5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-40 text-xs">
+            {GROUPINGS.map((value) => {
+              const Icon = GROUP_ICONS[value];
+              return (
+                <DropdownMenuItem
+                  key={value}
+                  onClick={() => savePreference("groupBy", value)}
+                >
+                  <Icon className="mr-2 size-3.5" />
+                  {t(`settings.groupBy.options.${value}`)}
+                  {value === groupBy && <Check className="ml-auto size-3.5" />}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
         {disabledCount > 0 && (
           <Button
             variant="outline"
@@ -377,11 +416,18 @@ export function ProjectsPanel({
         }
       >
         {!loading &&
-          (grouped
-            ? groupByTag(visible).map((group) => (
-                <div key={group.tag ?? NO_TAGS}>
+          (groups
+            ? groups.map((group) => (
+                <div key={group.key}>
                   <GroupHeading
-                    title={group.tag ?? t("panel.noTags")}
+                    title={
+                      group.label ??
+                      t(
+                        groupBy === "host"
+                          ? "panel.hostMissing"
+                          : "panel.noTags",
+                      )
+                    }
                     count={group.projects.length}
                   />
                   {group.projects.map(row)}

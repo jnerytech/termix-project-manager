@@ -14,8 +14,6 @@
     "noMatches": "No projects match.",
     "filterByTag": "Filter by tag",
     "noTags": "No tags",
-    "viewByTag": "Group by tag",
-    "viewAsList": "Show as a list",
     "showDisabled": "Show disabled projects ({{count}})",
     "hideDisabled": "Hide disabled projects ({{count}})",
     "hostMissing": "Host not available",
@@ -32,7 +30,8 @@
     "updateFailed": "Could not update the project.",
     "deleteFailed": "Could not delete the project.",
     "sortBy": "Sort by",
-    "preferenceFailed": "Could not save the preference."
+    "preferenceFailed": "Could not save the preference.",
+    "groupBy": "Group projects"
   },
   "permissions": {
     "use": {
@@ -75,9 +74,14 @@
         "recent": "Recently opened"
       }
     },
-    "groupByTag": {
-      "label": "Group by tag",
-      "description": "Show projects under a heading per tag instead of one list."
+    "groupBy": {
+      "label": "Group projects",
+      "description": "Show projects in one list, or under a heading per tag or per host.",
+      "options": {
+        "none": "No grouping",
+        "tag": "By tag",
+        "host": "By host"
+      }
     }
   },
   "palette": {

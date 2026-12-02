@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   allTags,
   filterProjects,
+  groupByHost,
   groupByTag,
   hostLabel,
   NO_TAGS,
   parseTagInput,
+  readGroupBy,
   readSort,
   sortProjects,
 } from "../../src/frontend/filtering";
@@ -97,7 +99,7 @@ describe("groupByTag", () => {
       project(3),
     ];
     expect(
-      groupByTag(list).map((g) => [g.tag, g.projects.map((p) => p.id)]),
+      groupByTag(list).map((g) => [g.label, g.projects.map((p) => p.id)]),
     ).toEqual([
       ["a", [1, 2]],
       ["b", [1]],
@@ -165,5 +167,65 @@ describe("readSort", () => {
     expect(readSort("recent")).toBe("recent");
     expect(readSort("size")).toBe("name");
     expect(readSort(undefined)).toBe("name");
+  });
+});
+
+describe("groupByHost", () => {
+  it("groups by host, sorted by label, keeping each group's order", () => {
+    const list = [
+      project(1, { hostId: 1 }),
+      project(2, { hostId: 2 }),
+      project(3, { hostId: 1 }),
+    ];
+    // root@10.0.0.2 sorts before wsl.
+    expect(
+      groupByHost(list, hosts).map((g) => [
+        g.label,
+        g.projects.map((p) => p.id),
+      ]),
+    ).toEqual([
+      ["root@10.0.0.2", [2]],
+      ["wsl", [1, 3]],
+    ]);
+  });
+
+  it("puts projects whose host is gone last, without a label", () => {
+    const groups = groupByHost(
+      [project(1, { hostId: 9 }), project(2, { hostId: 1 })],
+      hosts,
+    );
+    expect(groups.map((g) => [g.label, g.projects.map((p) => p.id)])).toEqual([
+      ["wsl", [2]],
+      [null, [1]],
+    ]);
+  });
+
+  it("gives each group its own key", () => {
+    const keys = groupByHost(
+      [
+        project(1, { hostId: 1 }),
+        project(2, { hostId: 2 }),
+        project(3, { hostId: 9 }),
+      ],
+      hosts,
+    ).map((g) => g.key);
+    expect(new Set(keys).size).toBe(3);
+  });
+});
+
+describe("readGroupBy", () => {
+  it("reads the stored grouping", () => {
+    expect(readGroupBy({ groupBy: "host" })).toBe("host");
+    expect(readGroupBy({ groupBy: "tag", groupByTag: false })).toBe("tag");
+  });
+
+  it("keeps a 1.0 group-by-tag switch working", () => {
+    expect(readGroupBy({ groupByTag: true })).toBe("tag");
+    expect(readGroupBy({ groupByTag: false })).toBe("none");
+  });
+
+  it("falls back to no grouping", () => {
+    expect(readGroupBy({})).toBe("none");
+    expect(readGroupBy({ groupBy: "folder" })).toBe("none");
   });
 });

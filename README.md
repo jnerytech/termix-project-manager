@@ -12,7 +12,7 @@ O Termix não tem diretório inicial nem "startup command" por aba. Este plugin 
 - Cadastro manual de projetos: nome, host (entre os hosts SSH do Termix), pasta, tags e comando opcional
   (por exemplo `claude` ou `npm run dev`).
 - Painel na barra lateral com busca (nome, pasta, host e tags), filtro por tag (qualquer uma das escolhidas,
-  ou "Sem tags"), visão agrupada por tag e ordenação por ordem salva, nome, host e pasta, ou abertos
+  ou "Sem tags"), visão agrupada por tag ou por host e ordenação por ordem salva, nome, host e pasta, ou abertos
   recentemente.
 - Clique no projeto: abre uma aba de terminal nova no host, faz o `cd` e roda o comando.
 - Os projetos também aparecem na paleta de comandos, com os abertos recentemente primeiro.

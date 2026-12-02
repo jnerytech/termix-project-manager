@@ -16,7 +16,7 @@ Press New project. Pick a host, enter the folder and, if you like, tags and a co
 
 Click a project to open it. Each click opens a new terminal tab. You can also open the command palette and type the project's name; the palette lists recently opened projects first.
 
-At the top of the panel you can search by name, folder, host or tag, filter by tag (a project shows when it has any of the tags you picked, and No tags picks projects without one), switch between a list and a view grouped by tag, and change the sort order. The sort and the grouping are saved for you.
+At the top of the panel you can search by name, folder, host or tag, filter by tag (a project shows when it has any of the tags you picked, and No tags picks projects without one), show one list or group it by tag or by host, and change the sort order. The sort and the grouping are saved for you.
 
 Hover a project to edit, disable or delete it. Disabled projects leave the list and the palette until you show them with the eye button and enable them again. Deleting a project never touches the folder on the host.
 
